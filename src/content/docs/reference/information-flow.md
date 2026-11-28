@@ -10,7 +10,7 @@ attacker controls decide what this program does?** It answers it before the
 program runs, for every possible input.
 
 :::note
-Information-flow checking and `veer audit` ship in [v0.2.0](/download/) and later. The in-browser playground still runs an older compiler without them.
+Information-flow checking and `veer audit` ship in [v0.2.0](/download/) and later. The [playground](/playground/) runs v0.2.0 too: open `inbox_agent.veer` there and press Check.
 :::
 
 ```sh
