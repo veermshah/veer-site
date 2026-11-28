@@ -56,10 +56,18 @@ MXFP4/NVFP4 analyses (for example, *Transforms for LLM Quantization*, [arXiv 260
 | Footprints unknown at admission | `@budget(kv, prefill)` proven at compile time |
 | Format errors characterized, not typed | `Tensor<[..], fmt, abs<=, err<=>` with sound propagation and `@accuracy` contracts |
 
+## Agents act on text an attacker wrote
+
+Prompt injection is first on OWASP's LLM Top 10, and model-level defenses keep failing under adaptive attack: *The Attacker Moves Second* (Nasr, Carlini, Tramèr et al., [arXiv 2510.09023](https://arxiv.org/abs/2510.09023)) bypasses 12 recent defenses, most at over 90% attack success. The working system-level defenses enforce information flow **at run time**: **CaMeL** (Debenedetti et al., *Defeating Prompt Injections by Design*, [arXiv 2503.18813](https://arxiv.org/abs/2503.18813)) tracks capabilities in an interpreter and solves 77% of AgentDojo tasks with provable security versus 84% undefended; **Fides** (Costa et al., *Securing AI Agents with Information-Flow Control*, [arXiv 2505.23643](https://arxiv.org/abs/2505.23643)) labels data for confidentiality and integrity in the planner. Static approaches exist (Odersky et al., *Tracking Capabilities for Safer Agents*, [arXiv 2603.00991](https://arxiv.org/abs/2603.00991); *Language-Based Agent Control*, [arXiv 2605.12863](https://arxiv.org/abs/2605.12863); ETAS, [arXiv 2607.17780](https://arxiv.org/abs/2607.17780)), but none of them types the KV cache.
+*What it leaves open:* checking, before anything runs, that untrusted text can't steer an agent's actions, including through context edits and speculation.
+
+Veer's [information-flow checker](/reference/information-flow/) labels values and KV segments. A `splice` keeps the taint of KV that attended to the removed span, `speculate { ... rollback }` is a static quarantine, and `endorse` admits a constrained `choice` under a bit budget. A noninterference property test runs every accepted random program with varied untrusted and secret tool outputs and checks that privileged and egress calls never change.
+
 ## Validating the claims
 
 - **Planner soundness:** 400 random programs per test run, executed on the simulated engine (which implements the memory model exactly). Measured ≤ planned for peak KV, prefill, and decode, with no leaks. A planted bug makes the test fail.
 - **Numeric soundness:** thousands of random tensors (including adversarial mixed magnitudes) per run, across all nine formats and full MLP chains. Measured error ≤ static bound.
+- **Information flow:** random programs that the checker accepts are run with different untrusted and secret tool outputs; their privileged and egress tool calls must not change.
 - **Diagnostics:** every documented error example is compiled and must produce its code.
 - **Docs:** every complete program in this site is compiled in CI.
 

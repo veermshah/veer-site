@@ -12,6 +12,8 @@ description: Built-in functions for strings, tensors, and output.
 | `contains(s, sub)` | `bool` | substring test |
 | `to_str(x)` | `str<=24` | int, float, or bool to string |
 | `trim(s)` | same as `s` | strip whitespace |
+| `endorse(x)` | same as `x`, trusted | only for values with a finite set of options (`choice`, `bool`, literals); counts log2(options) bits. See [Information flow](/reference/information-flow/) |
+| `declassify(x)` | same as `x`, public | only for trusted data |
 
 ## Tensors
 

@@ -14,6 +14,7 @@ description: What Veer does not do yet, stated plainly.
 - **Loops need constant bounds** and recursion is forbidden. Both are deliberate.
 - **Error recovery** stops at the first parse error.
 - **No language server** or editor extension yet.
+- **Information flow ignores side channels.** Timing and the number of generated tokens are not tracked, the model provider is treated as inside the trust boundary, records and lists carry one label for the whole value, and branches that rejoin with differently shaped contexts are merged conservatively. See [Information flow](/reference/information-flow/#what-is-guaranteed-and-what-is-not).
 
 ## Roadmap
 
@@ -22,3 +23,4 @@ description: What Veer does not do yet, stated plainly.
 3. Position-corrected `splice` on engines that support it.
 4. Language server with inline plan annotations.
 5. Probabilistic error bounds, attention and softmax rules, and per-channel scales.
+6. Dollar budgets: `@budget(usd = ...)` with cached-input pricing, built on the planner's prefill and reuse bounds.

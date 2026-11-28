@@ -2,7 +2,7 @@
 title: "Hello, Veer"
 description: "Veer cookbook: hello, veer."
 sidebar:
-  order: 6
+  order: 7
 ---
 
 The smallest complete program, also used in the [Quickstart](/start/quickstart/).
