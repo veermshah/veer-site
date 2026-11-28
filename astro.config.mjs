@@ -65,6 +65,7 @@ export default defineConfig({
 						{ label: 'Context operations', slug: 'reference/contexts' },
 						{ label: 'The planner', slug: 'reference/planner' },
 						{ label: 'Precision layer', slug: 'reference/precision' },
+						{ label: 'Information flow', slug: 'reference/information-flow' },
 						{ label: 'Builtins', slug: 'reference/builtins' },
 						{ label: 'CLI', slug: 'reference/cli' },
 						{ label: 'Engines', slug: 'reference/engines' },

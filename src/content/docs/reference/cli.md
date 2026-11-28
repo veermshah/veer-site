@@ -10,6 +10,8 @@ veer run   <file> [--entry main] [--engine sim|http] [--endpoint URL]
                   [--dialect sglang|vllm|llamacpp|openai] [--model ID]
                   [--tool NAME=CMD]... [--arg NAME=VALUE]... [--stats]
 veer types <file>                 inferred signatures (with tensor bounds)
+veer audit <file> [--entry F] [--json]
+                                  information-flow certificate; exit 1 on a violation
 veer explain [CODE] [--markdown-dir DIR]
 veer --version
 ```
@@ -22,6 +24,12 @@ veer --version
 - `VEER_API_KEY` or `OPENAI_API_KEY` is sent as a bearer token if set.
 
 Exit codes: `0` ok, `1` compile error, `2` usage/IO error, `3` runtime error.
+
+## `veer audit`
+
+Prints, for each entry function (or `--entry F`), the untrusted and secret sources it reads, every `@privileged` and `@egress` tool call with the labels of its arguments and of the control path that decides it, and every `endorse` with its bits and run count. See [Information flow](/reference/information-flow/).
+
+`--json` emits `{ file, violations, functions: [{ function, sources, sinks, casts, endorsed_bits, budget_bits, ok }] }`, where each label is `{ trusted, public }`. Exit code `1` if any flow is unsafe, so it works as a CI gate.
 
 ## `veer plan --json`
 

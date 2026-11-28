@@ -7,7 +7,8 @@ description: Lexical structure and the complete grammar of Veer in EBNF.
 
 - **Comments**: `//` to end of line.
 - **Identifiers**: `[A-Za-z_][A-Za-z0-9_]*`. `_` alone is the wildcard pattern.
-- **Integers**: `42`, `1_000`. In attributes only, an integer may carry a unit suffix: `2GiB`, `512MiB`, `64KB`.
+- **Integers**: `42`, `1_000`. In attributes only, an integer may carry a unit suffix: `2GiB`, `512MiB`, `64KB`, `8bits`.
+- **Labels**: after a type, `@trusted`, `@untrusted`, `@secret` or `@public` (for example `str<=64 @trusted`). An `@` followed by any other name, or by `(`, starts an attribute instead.
 - **Floats**: `0.5`, `1e-3`, `2.5E+4`.
 - **Strings**: `"..."` with escapes `\n \t \r \" \\`. Strings may span lines.
 - **Statements** are separated by newlines or `;`. A `(` or `[` on a new line starts a new statement rather than a call or index, and so does `@`.
@@ -25,7 +26,7 @@ item        = model | prefix | tool | schema | const | { attr } fn ;
 model       = "model" IDENT "=" STRING "{" [ mfield { "," mfield } [","] ] "}" ;
 mfield      = IDENT ":" ( INT | IDENT ) ;          (* layers kv_heads head_dim kv block max_ctx *)
 prefix      = "prefix" IDENT ":" IDENT "=" STRING ;
-tool        = "tool" IDENT params "->" type ;
+tool        = { attr } "tool" IDENT params "->" type ;         (* @privileged, @egress *)
 schema      = "schema" IDENT "{" [ IDENT ":" type { "," IDENT ":" type } [","] ] "}" ;
 const       = "const" IDENT "=" expr ;
 attr        = "@" IDENT [ "(" [ aarg { "," aarg } ] ")" ] ;
@@ -33,13 +34,14 @@ aarg        = IDENT ( "=" | "<=" ) ( INT [UNIT] | FLOAT ) ;
 fn          = "fn" IDENT params [ "->" type ] block ;
 params      = "(" [ IDENT ":" type { "," IDENT ":" type } ] ")" ;
 
-type        = "str" [ "<=" INT ] | "int" | "float" | "bool"
+type        = ( "str" [ "<=" INT ] | "int" | "float" | "bool"
             | "Ctx" "<" IDENT ">"
             | "Tensor" "<" "[" [ INT { "," INT } ] "]" "," IDENT
                   [ "," "abs" "<=" NUM ] [ "," "err" "<=" NUM ] ">"
             | "(" [ type { "," type } ] ")"
             | "[" type ";" [ "<=" ] INT "]"
-            | IDENT ;                                       (* schema name *)
+            | IDENT                                         (* schema name *)
+            ) { "@" LABEL } ;                               (* trusted untrusted secret public *)
 
 block       = "{" { stmt [";"] } "}" ;
 stmt        = "let" pattern [ ":" type ] "=" expr

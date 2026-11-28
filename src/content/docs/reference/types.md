@@ -28,6 +28,10 @@ String bounds are computed, never guessed:
 | `trim(s)` | same as `s` |
 | tool result | the declared bound (enforced at runtime by truncation) |
 
+## Information-flow labels
+
+Any type can carry labels: `str<=512 @secret`, `doc: str<=4096 @untrusted`, `-> str<=64 @trusted`. They don't change the type; the [information-flow checker](/reference/information-flow/) tracks them. On parameters, returns and `let`, `@trusted`/`@public` are requirements and `@untrusted`/`@secret` are assumptions. On a tool's return type they declare what the tool produces (untrusted and public by default).
+
 ## Subtyping
 
 `str<=A` is accepted where `str<=B` is expected if A ≤ B. Any bounded string is accepted where `str` is expected. A tensor is accepted where a tensor type is expected if shape and format match and its `abs`/`err` bounds are no larger. `[T; <=A]` fits `[U; <=B]` if A ≤ B and T fits U.

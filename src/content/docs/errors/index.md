@@ -41,3 +41,11 @@ Every error and warning has a code. Run `veer explain CODE` in a terminal, or op
 | [V0301](/errors/v0301/) | accuracy bound violated |
 | [V0302](/errors/v0302/) | possible overflow in number format |
 | [V0303](/errors/v0303/) | unknown number format |
+| [V0400](/errors/v0400/) | untrusted data reaches a trusted position |
+| [V0401](/errors/v0401/) | privileged action controlled by untrusted data |
+| [V0402](/errors/v0402/) | secret data reaches a public position |
+| [V0403](/errors/v0403/) | egress controlled by secret data |
+| [V0404](/errors/v0404/) | cannot endorse a value of unbounded capacity |
+| [V0405](/errors/v0405/) | endorse or declassify depends on untrusted data |
+| [V0406](/errors/v0406/) | endorsement budget exceeded |
+| [V0407](/errors/v0407/) | declassifying untrusted data |
