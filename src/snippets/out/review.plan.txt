@@ -1,0 +1,9 @@
+plan for `review`
+  model llama      kv=fp8_e4m3 · 64.00 KiB/token · page 16 tok
+  peak KV memory    278.00 MiB  (budget 2.00 GiB ✓)  at line 10
+  live at peak      b (4,431 tok, 40 shared)
+  resident prefixes 3.00 MiB
+  prefill tokens    ≤ 4,196  (budget 12,000 ✓)
+  decode tokens     ≤ 384
+  longest context   ≤ 4,431 tokens (llama)
+  fork  line 7     shares 4,161 tokens, saves 261.00 MiB vs copying

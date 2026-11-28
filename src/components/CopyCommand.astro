@@ -1,0 +1,78 @@
+---
+interface Props {
+	cmd: string;
+	/** What the command is, for the copy button's accessible name. */
+	label?: string;
+	size?: 'large' | 'normal';
+}
+const { cmd, label = 'command', size = 'normal' } = Astro.props;
+---
+
+<div class:list={['cmd', size]}>
+	<span class="prompt" aria-hidden="true">$</span>
+	<code translate="no" tabindex="0">{cmd}</code>
+	<button type="button" class="copy" data-copy={cmd} aria-label={`Copy ${label}`}>Copy</button>
+	<span class="sr-only" aria-live="polite" data-copy-status></span>
+</div>
+
+<style>
+	.cmd {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-width: 0;
+		max-width: 100%;
+		padding: 0.35rem 0.35rem 0.35rem 1rem;
+		background: var(--sunk);
+		border: 1px solid var(--line);
+		border-radius: 12px;
+	}
+	.cmd:focus-within {
+		border-color: var(--lumen);
+	}
+	.prompt {
+		color: var(--muted);
+		font-family: var(--font-code);
+		font-size: 0.85rem;
+		user-select: none;
+	}
+	code {
+		flex: 1;
+		min-width: 0;
+		overflow-x: auto;
+		white-space: nowrap;
+		font-size: 0.86rem;
+		color: var(--vellum);
+		scrollbar-width: thin;
+		padding-block: 0.4rem;
+	}
+	.large code {
+		font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
+		font-weight: 600;
+	}
+	.large .prompt {
+		font-size: 1rem;
+	}
+	.copy {
+		flex: none;
+		min-height: 44px;
+		min-width: 4.5rem;
+		padding: 0.4rem 0.9rem;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--lumen-ink);
+		background: var(--lumen);
+		border: 0;
+		border-radius: 8px;
+		cursor: pointer;
+		transition: background-color 0.15s ease;
+	}
+	.copy:hover {
+		background: var(--lumen-strong);
+	}
+	.copy[data-done] {
+		background: var(--ok);
+		color: #0d2a1b;
+	}
+</style>

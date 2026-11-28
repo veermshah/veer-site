@@ -3,6 +3,12 @@ title: Quickstart
 description: Write, check, plan, and run your first Lumvar program in five minutes.
 ---
 
+:::tip[Working with a coding agent?]
+Run `npx lumvar init` in your project and ask your agent to build what you need. It reads `AGENTS.md` and checks its own work with the compiler. See [Get started with your agent](/agents/). This page is for writing Lumvar by hand.
+:::
+
+You need the `lumvar` command: `npm i -g lumvar`, `pip install lumvar`, or see [Installation](/start/installation/).
+
 ## 1. Write a program
 
 Save this as `hello.lum`:

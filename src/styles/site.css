@@ -1,0 +1,399 @@
+/* Lumvar marketing pages. Tokens are shared with the docs (see custom.css).
+   Color is semantic: lumen = trusted / the brand, taint = untrusted data,
+   refusal = a compiler error. They are not used as decoration. */
+
+:root {
+	color-scheme: dark;
+	--night: #17132e;
+	--raised: #221c40;
+	--sunk: #110e24;
+	--line: #352d5c;
+	--vellum: #eeeafb;
+	--muted: #aaa3ca;
+	--lumen: #b9a4ff;
+	--lumen-strong: #d6caff;
+	--lumen-ink: #17132e;
+	--taint: #f6b44b;
+	--taint-wash: rgba(246, 180, 75, 0.16);
+	--refusal: #ff6f8e;
+	--refusal-wash: rgba(255, 111, 142, 0.12);
+	--ok: #8fe0b0;
+
+	--font-text: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-code: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+	/* A modular scale (ratio 1.25) from a 1.0625rem body. */
+	--step--1: 0.875rem;
+	--step-0: 1.0625rem;
+	--step-1: 1.33rem;
+	--step-2: 1.66rem;
+	--step-3: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+	--step-4: clamp(2.5rem, 1.4rem + 4.6vw, 5.4rem);
+
+	--measure: 64ch;
+	--page: 76rem;
+	--gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+	--radius: 10px;
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+	--night: #f6f4fc;
+	--raised: #ffffff;
+	--sunk: #ece8f8;
+	--line: #d9d3ee;
+	--vellum: #1d1838;
+	--muted: #5d5680;
+	--lumen: #5b3cc4;
+	--lumen-strong: #3f2595;
+	--lumen-ink: #ffffff;
+	--taint: #a35a00;
+	--taint-wash: rgba(214, 133, 18, 0.16);
+	--refusal: #c0264a;
+	--refusal-wash: rgba(192, 38, 74, 0.08);
+	--ok: #17794a;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-padding-top: 5rem;
+}
+
+@media (pointer: fine) {
+	html {
+		overscroll-behavior: none;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--night);
+	color: var(--vellum);
+	font-family: var(--font-text);
+	font-size: var(--step-0);
+	line-height: 1.55;
+	font-optical-sizing: auto;
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: rgba(185, 164, 255, 0.2);
+	touch-action: manipulation;
+	overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 700;
+	line-height: 1.08;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	margin: 0;
+	scroll-margin-top: 5rem;
+}
+
+h1 {
+	font-size: var(--step-4);
+	font-weight: 750;
+	letter-spacing: -0.035em;
+	line-height: 0.98;
+}
+
+h2 {
+	font-size: var(--step-3);
+}
+
+h3 {
+	font-size: var(--step-1);
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+}
+
+p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--lumen);
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+	transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+a:hover {
+	color: var(--lumen-strong);
+	text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+	outline: 2px solid var(--lumen);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+code,
+pre,
+kbd {
+	font-family: var(--font-code);
+	font-size: 0.86em;
+	font-variant-ligatures: none;
+}
+
+:not(pre) > code {
+	background: var(--sunk);
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	padding: 0.05em 0.35em;
+	overflow-wrap: anywhere;
+}
+
+img,
+svg {
+	max-width: 100%;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.skip {
+	position: absolute;
+	left: 1rem;
+	top: -4rem;
+	z-index: 50;
+	background: var(--lumen);
+	color: var(--lumen-ink);
+	padding: 0.6rem 1rem;
+	border-radius: var(--radius);
+	font-weight: 600;
+}
+
+.skip:focus {
+	top: 1rem;
+}
+
+.wrap {
+	width: 100%;
+	max-width: var(--page);
+	margin-inline: auto;
+	padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+.lede {
+	font-size: var(--step-1);
+	line-height: 1.45;
+	color: var(--muted);
+	max-width: 46ch;
+}
+
+.prose {
+	max-width: var(--measure);
+}
+
+.prose > * + * {
+	margin-top: 1em;
+}
+
+.muted {
+	color: var(--muted);
+}
+
+/* Buttons and links that look like buttons. */
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 44px;
+	padding: 0.6rem 1.15rem;
+	border-radius: 999px;
+	font: inherit;
+	font-weight: 600;
+	font-size: var(--step-0);
+	text-decoration: none;
+	border: 1px solid var(--line);
+	color: var(--vellum);
+	background: transparent;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.button:hover {
+	border-color: var(--lumen);
+	color: var(--vellum);
+	text-decoration: none;
+	background: color-mix(in srgb, var(--lumen) 10%, transparent);
+}
+
+.button.primary {
+	background: var(--lumen);
+	border-color: var(--lumen);
+	color: var(--lumen-ink);
+}
+
+.button.primary:hover {
+	background: var(--lumen-strong);
+	border-color: var(--lumen-strong);
+	color: var(--lumen-ink);
+}
+
+/* Code and terminal panes. */
+.pane {
+	background: var(--sunk);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	min-width: 0;
+	overflow: hidden;
+}
+
+.pane-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.55rem 0.9rem;
+	border-bottom: 1px solid var(--line);
+	color: var(--muted);
+	font-size: var(--step--1);
+}
+
+.pane-head .file {
+	font-family: var(--font-code);
+	font-size: 0.82rem;
+	color: var(--vellum);
+}
+
+.pane pre {
+	margin: 0;
+	padding: 0.9rem 1rem 1rem;
+	overflow-x: auto;
+	font-size: 0.8rem;
+	line-height: 1.6;
+	tab-size: 2;
+}
+
+.pane pre.wrap-lines {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Lumvar syntax colors (build-time tokenizer in LumCode.astro). */
+.tok-c {
+	color: var(--muted);
+	font-style: italic;
+}
+.tok-k {
+	color: var(--lumen);
+	font-weight: 600;
+}
+.tok-a {
+	color: var(--lumen-strong);
+}
+.tok-s {
+	color: color-mix(in srgb, var(--vellum) 72%, var(--ok));
+}
+.tok-n {
+	color: var(--ok);
+}
+
+/* Terminal output. */
+.out-err {
+	color: var(--refusal);
+	font-weight: 700;
+}
+.out-ok {
+	color: var(--ok);
+}
+.out-dim {
+	color: var(--muted);
+}
+.out-taint {
+	color: var(--taint);
+}
+
+.section {
+	padding-block: clamp(4rem, 3rem + 5vw, 8rem);
+}
+
+.section-head {
+	display: grid;
+	gap: 1rem;
+	margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+	max-width: 48rem;
+}
+
+.section-head p {
+	color: var(--muted);
+	font-size: var(--step-1);
+	line-height: 1.45;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: var(--step--1);
+}
+
+.table-scroll {
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--raised);
+}
+
+th,
+td {
+	text-align: left;
+	vertical-align: top;
+	padding: 0.85rem 1rem;
+	border-bottom: 1px solid var(--line);
+	min-width: 11rem;
+}
+
+tr:last-child th,
+tr:last-child td {
+	border-bottom: 0;
+}
+
+thead th {
+	font-weight: 700;
+	color: var(--vellum);
+	background: var(--sunk);
+	font-size: var(--step-0);
+}
+
+tbody th {
+	font-weight: 600;
+	color: var(--muted);
+	min-width: 9rem;
+}
+
+td.us {
+	background: color-mix(in srgb, var(--lumen) 8%, transparent);
+	color: var(--vellum);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0s !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

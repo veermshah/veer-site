@@ -1,0 +1,378 @@
+---
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/site.css';
+import fontUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+import logo from '../assets/logo.svg?url';
+
+interface Crumb {
+	name: string;
+	path: string;
+}
+interface Props {
+	title: string;
+	description: string;
+	/** Path of this page, with leading and trailing slash. */
+	path: string;
+	/** Extra JSON-LD objects for this page. */
+	jsonLd?: Record<string, unknown>[];
+	breadcrumbs?: Crumb[];
+}
+
+const { title, description, path, jsonLd = [], breadcrumbs } = Astro.props;
+const site = Astro.site ?? new URL('https://lumvar.veermickey.com');
+const canonical = new URL(path, site).href;
+const ogImage = new URL('/og.png', site).href;
+const repo = 'https://github.com/veermshah/veer-site';
+
+const graph: Record<string, unknown>[] = [...jsonLd];
+if (breadcrumbs) {
+	graph.push({
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: breadcrumbs.map((c, i) => ({
+			'@type': 'ListItem',
+			position: i + 1,
+			name: c.name,
+			item: new URL(c.path, site).href,
+		})),
+	});
+}
+const ld = graph.map((g) => JSON.stringify(g).replace(/</g, '\\u003c'));
+
+const nav = [
+	{ href: '/why/', label: 'Why Lumvar' },
+	{ href: '/agents/', label: 'Agents' },
+	{ href: '/start/quickstart/', label: 'Docs' },
+	{ href: '/playground/', label: 'Playground' },
+	{ href: '/download/', label: 'Download' },
+];
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+		<meta name="theme-color" content="#17132e" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f6f4fc" media="(prefers-color-scheme: light)" />
+		<link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Lumvar" />
+		<meta property="og:locale" content="en" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Lumvar: a programming language for AI agents that rejects prompt-injection flows at compile time." />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+
+		{ld.map((json) => <script type="application/ld+json" set:html={json} />)}
+
+		<script is:inline>
+			(() => {
+				let stored = null;
+				try {
+					stored = localStorage.getItem('starlight-theme');
+				} catch (_) {}
+				const theme =
+					stored === 'light' || stored === 'dark'
+						? stored
+						: matchMedia('(prefers-color-scheme: light)').matches
+							? 'light'
+							: 'dark';
+				document.documentElement.dataset.theme = theme;
+				if (stored === 'light' || stored === 'dark') {
+					const color = theme === 'light' ? '#f6f4fc' : '#17132e';
+					document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
+				}
+			})();
+		</script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="top">
+			<div class="wrap top-row">
+				<a class="brand" href="/" aria-label="Lumvar home">
+					<img src={logo} alt="" width="32" height="32" />
+					<span translate="no">Lumvar</span>
+				</a>
+				<nav aria-label="Main" class="nav">
+					<ul>
+						{
+							nav.map((n) => (
+								<li>
+									<a href={n.href} aria-current={current(n.href)}>
+										{n.label}
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+				<div class="tools">
+					<a class="icon-link" href={repo} aria-label="Lumvar on GitHub">
+						<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"></path></svg>
+					</a>
+					<button type="button" class="icon-link theme-toggle" aria-label="Switch to light theme" data-theme-toggle>
+						<svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>
+						<svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"></path></svg>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<footer class="foot">
+			<div class="wrap foot-grid">
+				<div class="foot-brand">
+					<a class="brand" href="/">
+						<img src={logo} alt="" width="32" height="32" />
+						<span translate="no">Lumvar</span>
+					</a>
+					<p class="muted">
+						A programming language for LLM agents. Prompt-injection safety and KV-cache budgets, checked by the compiler. Open source under MIT or Apache-2.0.
+					</p>
+				</div>
+				<nav aria-label="Product">
+					<h2>Product</h2>
+					<ul>
+						<li><a href="/why/">Why Lumvar</a></li>
+						<li><a href="/agents/">Get started with your agent</a></li>
+						<li><a href="/playground/">Playground</a></li>
+						<li><a href="/download/">Download</a></li>
+					</ul>
+				</nav>
+				<nav aria-label="Documentation">
+					<h2>Docs</h2>
+					<ul>
+						<li><a href="/start/quickstart/">Quickstart</a></li>
+						<li><a href="/tutorial/contexts/">Tutorial</a></li>
+						<li><a href="/reference/information-flow/">Information flow</a></li>
+						<li><a href="/reference/limitations/">Limitations</a></li>
+					</ul>
+				</nav>
+				<nav aria-label="For coding agents">
+					<h2>For coding agents</h2>
+					<ul>
+						<li><a href="/agent-guide.md">Language guide (Markdown)</a></li>
+						<li><a href="/llms.txt">llms.txt</a></li>
+						<li><a href="/agents/#mcp">MCP server setup</a></li>
+					</ul>
+				</nav>
+				<nav aria-label="Source">
+					<h2>Source</h2>
+					<ul>
+						<li><a href={repo}>GitHub</a></li>
+						<li><a href={`${repo}/releases`}>Releases</a></li>
+					</ul>
+				</nav>
+			</div>
+		</footer>
+
+		<script>
+			// Copy buttons: any button with data-copy.
+			document.addEventListener('click', async (event) => {
+				const target = event.target;
+				if (!(target instanceof Element)) return;
+				const button = target.closest<HTMLButtonElement>('button[data-copy]');
+				if (!button) return;
+				const status = button.parentElement?.querySelector('[data-copy-status]');
+				try {
+					await navigator.clipboard.writeText(button.dataset.copy ?? '');
+					button.textContent = 'Copied';
+					button.dataset.done = '';
+					if (status) status.textContent = 'Copied to clipboard';
+				} catch {
+					button.textContent = 'Select to copy';
+					if (status) status.textContent = 'Copy failed. Select the text and copy it.';
+				}
+				window.setTimeout(() => {
+					button.textContent = 'Copy';
+					delete button.dataset.done;
+					if (status) status.textContent = '';
+				}, 2000);
+			});
+
+			// Theme toggle, shared with the docs through the same storage key.
+			const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+			const sync = () => {
+				const dark = document.documentElement.dataset.theme !== 'light';
+				toggle?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+			};
+			sync();
+			toggle?.addEventListener('click', () => {
+				const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+				document.documentElement.dataset.theme = next;
+				const color = next === 'light' ? '#f6f4fc' : '#17132e';
+				document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
+				try {
+					localStorage.setItem('starlight-theme', next);
+				} catch {}
+				sync();
+			});
+		</script>
+
+		<style>
+			.top {
+				position: sticky;
+				top: 0;
+				z-index: 20;
+				background: color-mix(in srgb, var(--night) 88%, transparent);
+				backdrop-filter: blur(10px);
+				-webkit-backdrop-filter: blur(10px);
+				border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+			}
+			.top-row {
+				display: flex;
+				align-items: center;
+				gap: 1.5rem;
+				min-height: 4rem;
+			}
+			.brand {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.6rem;
+				color: var(--vellum);
+				font-weight: 750;
+				font-size: 1.3rem;
+				letter-spacing: -0.02em;
+				text-decoration: none;
+				min-height: 44px;
+			}
+			.brand:hover {
+				color: var(--vellum);
+			}
+			.nav {
+				flex: 1;
+				min-width: 0;
+			}
+			.nav ul,
+			.foot ul {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.nav ul {
+				display: flex;
+				gap: 0.25rem;
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
+			.nav a {
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
+				padding-inline: 0.7rem;
+				color: var(--muted);
+				text-decoration: none;
+				font-weight: 550;
+				white-space: nowrap;
+				border-radius: 8px;
+			}
+			.nav a:hover,
+			.nav a[aria-current='page'] {
+				color: var(--vellum);
+			}
+			.nav a[aria-current='page'] {
+				text-decoration: underline;
+				text-decoration-color: var(--lumen);
+				text-decoration-thickness: 2px;
+				text-underline-offset: 0.45em;
+			}
+			.tools {
+				display: flex;
+				gap: 0.25rem;
+				margin-left: auto;
+			}
+			.icon-link {
+				display: inline-grid;
+				place-items: center;
+				width: 44px;
+				height: 44px;
+				border-radius: 10px;
+				border: 0;
+				background: transparent;
+				color: var(--muted);
+				cursor: pointer;
+				transition: color 0.15s ease, background-color 0.15s ease;
+			}
+			.icon-link:hover {
+				color: var(--vellum);
+				background: var(--raised);
+			}
+			:global([data-theme='dark']) .theme-toggle .moon,
+			:global([data-theme='light']) .theme-toggle .sun {
+				display: none;
+			}
+			@media (max-width: 52rem) {
+				.top-row {
+					flex-wrap: wrap;
+					gap: 0 1rem;
+				}
+				.nav {
+					order: 3;
+					flex-basis: 100%;
+					margin-inline: -0.7rem;
+				}
+			}
+
+			.foot {
+				border-top: 1px solid var(--line);
+				padding-block: 3.5rem 4rem;
+				padding-bottom: max(4rem, env(safe-area-inset-bottom));
+				background: var(--sunk);
+			}
+			.foot-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+				gap: 2rem;
+			}
+			.foot-brand p {
+				margin-top: 0.75rem;
+				max-width: 34ch;
+				font-size: var(--step--1);
+			}
+			.foot h2 {
+				font-size: var(--step-0);
+				letter-spacing: 0;
+				margin-bottom: 0.5rem;
+			}
+			.foot li a {
+				display: inline-block;
+				padding-block: 0.5rem;
+				color: var(--muted);
+				text-decoration: none;
+			}
+			.foot li a:hover {
+				color: var(--vellum);
+				text-decoration: underline;
+			}
+			@media (max-width: 60rem) {
+				.foot-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+				.foot-brand {
+					grid-column: 1 / -1;
+				}
+			}
+		</style>
+	</body>
+</html>

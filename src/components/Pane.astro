@@ -1,0 +1,33 @@
+---
+import { highlightLumvar, formatOutput, type Mark } from '../lib/highlight';
+interface Props {
+	/** Shown in the pane's title bar: a file name or a command. */
+	title: string;
+	/** A short description for the right side of the title bar. */
+	note?: string;
+	lumvar?: string;
+	output?: string;
+	marks?: Mark[];
+	wrap?: boolean;
+	class?: string;
+}
+const { title, note, lumvar, output, marks = [], wrap = false, class: cls } = Astro.props;
+const html = lumvar !== undefined ? highlightLumvar(lumvar, marks) : formatOutput(output ?? '');
+---
+
+<figure class:list={['pane', cls]}>
+	<figcaption class="pane-head">
+		<span class="file" translate="no">{title}</span>
+		{note && <span>{note}</span>}
+	</figcaption>
+	<pre class:list={{ 'wrap-lines': wrap }} tabindex="0" translate="no"><code set:html={html} /></pre>
+</figure>
+
+<style>
+	figure {
+		margin: 0;
+	}
+	pre code {
+		font-size: inherit;
+	}
+</style>

@@ -1,0 +1,9 @@
+@accuracy(rel <= 0.25)
+fn mlp_nvfp4(x: Tensor<[1, 64], f32, abs<=1.0>, w: Tensor<[64, 32], f32, abs<=0.5>) -> Tensor<[1, 32], f32> {
+  return (quant(x, bf16) @ quant(w, nvfp4)) |> silu
+}
+
+@accuracy(rel <= 0.25)
+fn mlp_mxfp4(x: Tensor<[1, 64], f32, abs<=1.0>, w: Tensor<[64, 32], f32, abs<=0.5>) -> Tensor<[1, 32], f32> {
+  return (quant(x, bf16) @ quant(w, mxfp4)) |> silu
+}

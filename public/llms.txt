@@ -1,0 +1,29 @@
+# Lumvar
+
+> Lumvar is a programming language for LLM agents. Its compiler labels every value as trusted or untrusted and public or secret, and rejects any program where untrusted text (web pages, emails, tool output) can reach a privileged tool or secret data can reach an egress tool. It also proves KV-cache memory, prefill and decode token bounds, and quantization error bounds before a program runs. Lumvar is early (v0.x).
+
+Lumvar programs are usually written by coding agents. Run `npx lumvar init` in a project to add AGENTS.md, a one-file language guide, a Claude Code skill and an MCP server entry (`npx -y lumvar mcp`). Check programs with `lumvar check FILE --json`, audit information flow with `lumvar audit FILE --json`, and run them on the deterministic simulator with `lumvar run FILE --stats`.
+
+## Agent guide
+
+- [Lumvar language guide](https://lumvar.veermickey.com/agent-guide.md): the whole language in one Markdown file, written for coding agents
+- [Get started with your agent](https://lumvar.veermickey.com/agents/): setup for Claude Code, Codex, Cursor and other MCP clients, and the check and fix loop
+
+## Docs
+
+- [Why Lumvar](https://lumvar.veermickey.com/why/): the problem with runtime prompt-injection defenses, and what Lumvar proves instead
+- [Installation](https://lumvar.veermickey.com/start/installation/): npm, pip, uv and shell installers
+- [Quickstart](https://lumvar.veermickey.com/start/quickstart/): write, check, plan and run a first program
+- [Information flow](https://lumvar.veermickey.com/reference/information-flow/): trusted and secret labels, privileged and egress tools, quarantine with speculate and rollback, endorse and bit budgets
+- [The planner](https://lumvar.veermickey.com/reference/planner/): how peak KV memory and token bounds are computed
+- [Syntax](https://lumvar.veermickey.com/reference/syntax/): the language syntax
+- [CLI](https://lumvar.veermickey.com/reference/cli/): the lumvar commands and flags
+- [Error index](https://lumvar.veermickey.com/errors/): every diagnostic code with an explanation and example
+- [Limitations and roadmap](https://lumvar.veermickey.com/reference/limitations/): what is not guaranteed yet
+
+## Optional
+
+- [Tutorial](https://lumvar.veermickey.com/tutorial/contexts/): contexts, forking, structured generation, splice, speculation, budgets and precision types
+- [Cookbook: inbox agent](https://lumvar.veermickey.com/cookbook/inbox-agent/): a complete email triage agent that is safe against prompt injection
+- [Playground](https://lumvar.veermickey.com/playground/): the compiler running in the browser as WebAssembly
+- [Download](https://lumvar.veermickey.com/download/): prebuilt binaries for macOS, Linux and Windows

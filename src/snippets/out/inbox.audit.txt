@@ -1,0 +1,8 @@
+security audit: inbox.lum
+
+fn main
+  source    line 14   read_email       untrusted, secret
+  ✓ sink    line 19   archive          privileged; decided by trusted, secret; id=trusted, public
+  ✓ sink    line 20   flag             privileged; decided by trusted, secret; id=trusted, public
+  endorse   line 18   3 value(s), 1.58 bit(s) x 4 run(s)
+  verdict   untrusted data steers privileged actions only through 6.34 endorsed bit(s) (budget 8); no secret data reaches egress

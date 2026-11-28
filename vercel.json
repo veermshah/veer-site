@@ -3,5 +3,22 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "npm install"
+  "installCommand": "npm install",
+  "redirects": [
+    { "source": "/start/why-veer/", "destination": "/why/", "statusCode": 301 },
+    { "source": "/start/why-veer", "destination": "/why/", "statusCode": 301 },
+    { "source": "/start/why-lumvar/", "destination": "/why/", "statusCode": 301 },
+    { "source": "/start/why-lumvar", "destination": "/why/", "statusCode": 301 },
+    { "source": "/errors/v(\\d{4})/?", "destination": "/errors/l$1/", "statusCode": 301 }
+  ],
+  "headers": [
+    {
+      "source": "/llms.txt",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    },
+    {
+      "source": "/agent-guide.md",
+      "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    }
+  ]
 }

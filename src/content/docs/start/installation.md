@@ -3,7 +3,27 @@ title: Installation
 description: Install the lumvar toolchain on macOS, Windows, or Linux.
 ---
 
-The fastest way is the [Download page](/download/), which detects your OS. Or use a one-line installer:
+## With a coding agent
+
+If a coding agent (Claude Code, Codex, Cursor) will write your Lumvar, you don't need to install anything first. Run this in your project:
+
+```sh
+npx lumvar init
+```
+
+It adds `AGENTS.md`, `LUMVAR.md` (the language guide), a Claude Code skill and an MCP server entry. `uvx lumvar init` does the same with Python tooling. See [Get started with your agent](/agents/).
+
+## With a package manager
+
+```sh
+npm i -g lumvar          # Node.js
+pip install lumvar       # Python
+uv tool install lumvar   # uv
+```
+
+## With the installer
+
+The [Download page](/download/) detects your OS. Or use a one-line installer:
 
 **macOS and Linux**
 

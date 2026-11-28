@@ -1,0 +1,13 @@
+model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128, kv: fp8_e4m3 }
+prefix SYS: llama = "You are a careful senior code reviewer."
+
+@budget(kv = 2GiB, prefill = 12000)
+fn review(doc: str<=4096) -> str<=400 {
+  let c = open SYS ++ "\n<document>\n" ++ #[doc] doc ++ "\n</document>\n"
+  let (a, b) = fork c                    // shared prefix, zero copy
+  let (a, summary) = gen a ++ "Summarize the change:" max 128
+  drop a
+  let (b, bugs) = gen b ++ "List the bugs:" max 256
+  drop b
+  return summary + " | " + bugs
+}
