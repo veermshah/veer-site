@@ -9,7 +9,7 @@
     { "source": "/start/why-veer", "destination": "/why/", "statusCode": 301 },
     { "source": "/start/why-lumvar/", "destination": "/why/", "statusCode": 301 },
     { "source": "/start/why-lumvar", "destination": "/why/", "statusCode": 301 },
-    { "source": "/errors/v(\\d{4})/?", "destination": "/errors/l$1/", "statusCode": 301 }
+    { "source": "/errors/v:code(\\d{4})", "destination": "/errors/l:code/", "statusCode": 301 }
   ],
   "headers": [
     {
