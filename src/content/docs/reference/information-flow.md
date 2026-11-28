@@ -10,7 +10,7 @@ attacker controls decide what this program does?** It answers it before the
 program runs, for every possible input.
 
 :::note
-Information-flow checking is on `main` of the compiler and will ship in the next release; the v0.1.0 downloads and the playground predate it. Build from source (`cargo install --git https://github.com/veermshah/veer veer-cli`) to try it now.
+Information-flow checking and `veer audit` ship in [v0.2.0](/download/) and later. The in-browser playground still runs an older compiler without them.
 :::
 
 ```sh
