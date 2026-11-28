@@ -1,2 +1,2 @@
 ok: 1 function(s) checked, 1 planned
-  main             peak KV ≤ 31.94 MiB / budget 256.00 MiB · prefill ≤ 4270 tok · decode ≤ 32 tok
+  main             peak KV ≤ 30.19 MiB / budget 256.00 MiB · prefill ≤ 4167 tok · decode ≤ 32 tok

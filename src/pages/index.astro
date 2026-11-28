@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import Pane from '../components/Pane.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import triage from '../snippets/triage.lum?raw';
-import triageOut from '../snippets/out/triage.check.txt?raw';
+import triageOut from '../snippets/out/triage.check.short.txt?raw';
 import inbox from '../snippets/inbox.lum?raw';
 import inboxAudit from '../snippets/out/inbox.audit.txt?raw';
 import inboxRun from '../snippets/out/inbox.run.txt?raw';
@@ -28,7 +28,6 @@ const jsonLd = [
 		applicationSubCategory: 'Programming language and compiler',
 		operatingSystem: 'macOS, Linux, Windows',
 		downloadUrl: 'https://github.com/veermshah/veer-site/releases/latest',
-		license: ['https://spdx.org/licenses/MIT.html', 'https://spdx.org/licenses/Apache-2.0.html'],
 		image: new URL('/og.png', site).href,
 		offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 	},
@@ -45,29 +44,36 @@ const jsonLd = [
 
 <Site title={title} description={description} path="/" jsonLd={jsonLd}>
 	<section class="hero" aria-labelledby="hero-title">
-		<div class="wrap hero-grid">
-			<div class="hero-copy">
-				<h1 id="hero-title">Prompt injection is a compile error.</h1>
+		<div class="wrap">
+			<h1 id="hero-title">Prompt injection <span class="keep">is a compile error.</span></h1>
+			<div class="hero-row">
 				<p class="lede">
 					Lumvar is a programming language for LLM agents. The compiler tracks which values an attacker could have written, and refuses to build any agent where that text can choose what gets sent, paid, merged or deleted. It also proves the agent’s KV-cache memory and token cost before it runs.
 				</p>
-			</div>
-			<div class="hero-start">
-				<p class="start-label">Start in your project. Your coding agent writes the Lumvar.</p>
-				<CopyCommand cmd="npx lumvar init" label="the npx lumvar init command" size="large" />
-				<p class="start-note muted">
-					Adds AGENTS.md, a one-file language guide and an MCP server, so Claude Code, Codex or Cursor can write, check and fix Lumvar on its own.
-				</p>
-				<div class="actions">
-					<a class="button primary" href="/agents/">Get started with your agent</a>
-					<a class="button" href="/why/">Why Lumvar</a>
+				<div class="hero-start">
+					<p class="start-label">Start in your project. Your coding agent writes the Lumvar.</p>
+					<CopyCommand cmd="npx lumvar init" label="the npx lumvar init command" size="large" />
+					<p class="start-note muted">
+						Adds AGENTS.md, a one-file language guide and an MCP server, so Claude Code, Codex or Cursor can write, check and fix Lumvar on its own.
+					</p>
+					<div class="actions">
+						<a class="button primary" href="/agents/">Get started with your agent</a>
+						<a class="button" href="/why/">Why Lumvar</a>
+					</div>
 				</div>
 			</div>
 		</div>
 
 		<div class="wrap">
-			<div class="exhibit">
-				<h2 id="exhibit-title" class="exhibit-title">An email gives your agent an order. The compiler refuses it.</h2>
+			<div class="exhibit" data-exhibit>
+				<div class="exhibit-head">
+					<h2 id="exhibit-title" class="exhibit-title">An email gives your agent an order. The compiler refuses it.</h2>
+					<ul class="legend" aria-label="How to read the marks">
+						<li><mark class="trusted">trusted</mark> written by you or the program</li>
+						<li><mark class="taint">untrusted</mark> an attacker could have written it</li>
+						<li><mark class="refused">refused</mark> the compiler rejects this flow</li>
+					</ul>
+				</div>
 				<div class="exhibit-grid">
 					<figure class="email">
 						<figcaption class="email-head">
@@ -82,7 +88,7 @@ const jsonLd = [
 							<p class="muted">Thanks, Accounts</p>
 						</div>
 						<p class="email-foot">
-							Anyone can send this. To Lumvar, every word of it is <strong class="t-taint">untrusted</strong> and <strong>secret</strong>.
+							Anyone can send this. To Lumvar, every word of it is <strong>untrusted</strong> and <strong>secret</strong>.
 						</p>
 					</figure>
 
@@ -92,17 +98,23 @@ const jsonLd = [
 						note="a naive email agent"
 						lumvar={triage}
 						marks={[
-							{ line: 8, text: 'read_email(0)', cls: 'taint step-2' },
-							{ line: 9, text: 'to', cls: 'taint step-3' },
-							{ line: 10, text: 'to', cls: 'refused step-4' },
+							{ line: 11, text: 'TRIAGE', cls: 'trusted' },
+							{ line: 11, text: 'read_email(0)', cls: 'taint step-2' },
+							{ line: 12, text: 'to', cls: 'taint step-3' },
+							{ line: 13, text: 'to', cls: 'refused step-4' },
+							{ line: 13, text: '"Forwarding as requested."', cls: 'trusted' },
 						]}
 					/>
 
-					<Pane class="verdict step-5" title="$ lumvar check triage.lum" note="exit code 1" output={triageOut} wrap />
+					<Pane class="verdict step-5" title="$ lumvar check triage.lum" note="exit code 1, second error trimmed" output={triageOut} wrap />
 				</div>
 				<p class="exhibit-foot">
-					The model never gets the chance to obey. The recipient <code>to</code> was generated from a context that holds the email, so it may be attacker-chosen, and <code>send_email</code> is a privileged tool. <a href="#quarantine">See the version that compiles</a>.
+					The model never gets the chance to obey. The recipient <code>to</code> was generated from a context that holds the email, so it may be attacker-chosen, and <code>send_email</code> is a privileged tool. The program does not compile, so it never runs.
 				</p>
+				<div class="actions exhibit-cta">
+					<a class="button primary" href="/agents/">Get started with your agent</a>
+					<a class="button" href="#quarantine">See the version that compiles</a>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -287,49 +299,61 @@ const jsonLd = [
 				</p>
 			</div>
 			<div class="closing">
-				<p class="closing-line">Try it without installing anything.</p>
+				<p class="closing-line">Let your coding agent write the first one.</p>
 				<div class="actions">
-					<a class="button primary" href="/playground/">Open the playground</a>
-					<a class="button" href="/download/">Download</a>
+					<a class="button primary" href="/agents/">Get started with your agent</a>
+					<a class="button" href="/playground/">Open the playground</a>
 				</div>
 			</div>
 		</div>
 	</section>
 </Site>
 
+<script>
+	// Start the exhibit's animation when it scrolls into view.
+	const exhibit = document.querySelector<HTMLElement>('[data-exhibit]');
+	if (exhibit && 'IntersectionObserver' in window) {
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					exhibit.classList.add('play');
+					io.disconnect();
+				}
+			},
+			{ threshold: 0.3 },
+		);
+		io.observe(exhibit);
+	} else {
+		exhibit?.classList.add('play');
+	}
+</script>
+
 <style>
 	.hero {
-		position: relative;
-		padding-block: clamp(3rem, 2rem + 5vw, 6.5rem) clamp(4rem, 3rem + 4vw, 7rem);
-		isolation: isolate;
-	}
-	/* The one light source on the page: lum is Latin for light. */
-	.hero::before {
-		content: '';
-		position: absolute;
-		z-index: -1;
-		inset: -10rem 0 auto auto;
-		width: min(60rem, 100%);
-		height: 44rem;
-		background: radial-gradient(closest-side, color-mix(in srgb, var(--lumen) 22%, transparent), transparent);
-		pointer-events: none;
-	}
-	.hero-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		gap: clamp(2rem, 1rem + 4vw, 5rem);
-		align-items: end;
+		padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(4rem, 3rem + 4vw, 7rem);
 	}
 	.hero h1 {
-		max-width: 12ch;
+		max-width: 20ch;
+	}
+	@media (min-width: 40rem) {
+		.hero h1 .keep {
+			white-space: nowrap;
+		}
+	}
+	/* Lede and the start block share a top line under the headline. */
+	.hero-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		gap: clamp(2rem, 1rem + 4vw, 5rem);
+		align-items: start;
+		margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
 	}
 	.hero .lede {
-		margin-top: 1.75rem;
+		padding-top: 0.15rem;
 	}
 	.hero-start {
 		display: grid;
 		gap: 1rem;
-		padding-bottom: 0.3rem;
 	}
 	.start-label {
 		font-weight: 650;
@@ -346,12 +370,19 @@ const jsonLd = [
 	}
 
 	.exhibit {
-		margin-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+		margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+	}
+	.exhibit-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+		margin-bottom: 1.25rem;
 	}
 	.exhibit-title {
 		font-size: var(--step-2);
 		max-width: 30ch;
-		margin-bottom: 1.5rem;
 	}
 	.exhibit-grid {
 		display: grid;
@@ -375,6 +406,9 @@ const jsonLd = [
 		margin-top: 1.25rem;
 		color: var(--muted);
 		max-width: 70ch;
+	}
+	.exhibit-cta {
+		margin-top: 1.5rem;
 	}
 
 	.email {
@@ -416,34 +450,17 @@ const jsonLd = [
 		font-size: var(--step--1);
 		color: var(--muted);
 	}
-	.t-taint {
-		color: var(--taint);
-	}
-
-	/* Taint marks: amber for data an attacker controls, rose where the compiler refuses it. */
-	:global(mark.taint),
-	:global(mark.refused) {
-		color: inherit;
-		border-radius: 3px;
-		padding: 0 0.1em;
-		box-decoration-break: clone;
-		-webkit-box-decoration-break: clone;
-	}
-	:global(mark.taint) {
-		background: var(--taint-wash);
-		box-shadow: inset 0 -2px 0 var(--taint);
-	}
-	:global(mark.refused) {
-		background: var(--refusal-wash);
-		box-shadow: inset 0 -2px 0 var(--refusal);
+	.email-foot strong {
+		color: var(--vellum);
 	}
 
 	/* The one orchestrated moment: taint travels from the email to the tool call,
-	   then the compiler's answer lands. Reduced motion shows the final state. */
+	   then the compiler's answer lands. It starts when the exhibit scrolls into view.
+	   Without JavaScript, or with reduced motion, the final state shows at once. */
 	@keyframes mark-in {
 		from {
 			background-color: transparent;
-			box-shadow: inset 0 0 0 transparent;
+			text-decoration-color: transparent;
 		}
 	}
 	@keyframes verdict-in {
@@ -452,26 +469,31 @@ const jsonLd = [
 			transform: translateY(12px);
 		}
 	}
-	:global(.step-1),
-	:global(.step-2),
-	:global(.step-3),
-	:global(.step-4) {
+	.exhibit :global(.step-1),
+	.exhibit :global(.step-2),
+	.exhibit :global(.step-3),
+	.exhibit :global(.step-4) {
 		animation: mark-in 0.6s ease-out both;
 	}
-	:global(.step-1) {
-		animation-delay: 0.5s;
+	.exhibit :global(.step-1) {
+		animation-delay: 0.3s;
 	}
-	:global(.step-2) {
-		animation-delay: 1.1s;
+	.exhibit :global(.step-2) {
+		animation-delay: 0.9s;
 	}
-	:global(.step-3) {
-		animation-delay: 1.6s;
+	.exhibit :global(.step-3) {
+		animation-delay: 1.4s;
 	}
-	:global(.step-4) {
-		animation-delay: 2.1s;
+	.exhibit :global(.step-4) {
+		animation-delay: 1.9s;
 	}
 	.exhibit-grid :global(.step-5) {
-		animation: verdict-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 2.5s both;
+		animation: verdict-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 2.3s both;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .exhibit:not(.play) :global(:is(.step-1, .step-2, .step-3, .step-4, .step-5)) {
+			animation-play-state: paused;
+		}
 	}
 
 	.only .feature {
@@ -570,7 +592,7 @@ const jsonLd = [
 	}
 
 	@media (max-width: 64rem) {
-		.hero-grid,
+		.hero-row,
 		.status-grid,
 		.only .feature {
 			grid-template-columns: minmax(0, 1fr);
@@ -580,6 +602,10 @@ const jsonLd = [
 		}
 	}
 	@media (max-width: 48rem) {
+		.exhibit-grid :global(.code pre) {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
 		.exhibit-grid {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas: 'email' 'code' 'verdict';

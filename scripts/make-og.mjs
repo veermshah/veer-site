@@ -1,7 +1,7 @@
 // Renders public/og.png (1200x630 share image) and public/apple-touch-icon.png.
 // Text is converted to SVG paths with opentype.js, so the output does not depend
 // on fonts installed on the machine. Run: node scripts/make-og.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -74,14 +74,7 @@ for (const [font, str, size] of [[medium, tagline, 27], [bold, 'is a compile err
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7">
-      <stop offset="0" stop-color="#B9A4FF" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#B9A4FF" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
   <rect width="${W}" height="${H}" fill="#17132E"/>
-  <rect width="${W}" height="${H}" fill="url(#glow)"/>
   ${logo(pad, 70, 64)}
   ${text(bold, 'Lumvar', pad + 84, 120, 46, '#EEEAFB', -0.5)}
   ${text(bold, 'Prompt injection', pad, 285, 104, '#EEEAFB', -3)}
@@ -99,5 +92,4 @@ const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" v
   ${logo(18, 18, 144)}
 </svg>`;
 await sharp(Buffer.from(icon)).png().toFile(join(root, 'public/apple-touch-icon.png'));
-writeFileSync(join(root, 'public/.og-source.svg'), svg);
 console.log('wrote public/og.png and public/apple-touch-icon.png');

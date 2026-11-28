@@ -1,3 +1,24 @@
+/* Metric-matched fallbacks for Bricolage Grotesque, so the swap to the web font
+   does not shift the layout (values measured from the font files). */
+@font-face {
+	font-family: 'Bricolage Fallback';
+	src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+	font-weight: 100 550;
+	size-adjust: 107%;
+	ascent-override: 87%;
+	descent-override: 25%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Bricolage Fallback';
+	src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
+	font-weight: 551 900;
+	size-adjust: 102%;
+	ascent-override: 91%;
+	descent-override: 26%;
+	line-gap-override: 0%;
+}
+
 /* Lumvar marketing pages. Tokens are shared with the docs (see custom.css).
    Color is semantic: lumen = trusted / the brand, taint = untrusted data,
    refusal = a compiler error. They are not used as decoration. */
@@ -7,7 +28,8 @@
 	--night: #17132e;
 	--raised: #221c40;
 	--sunk: #110e24;
-	--line: #352d5c;
+	--line: #4a4080;
+	--line-strong: #8a82b5;
 	--vellum: #eeeafb;
 	--muted: #aaa3ca;
 	--lumen: #b9a4ff;
@@ -19,7 +41,7 @@
 	--refusal-wash: rgba(255, 111, 142, 0.12);
 	--ok: #8fe0b0;
 
-	--font-text: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-text: 'Bricolage Grotesque Variable', 'Bricolage Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-code: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
 	/* A modular scale (ratio 1.25) from a 1.0625rem body. */
@@ -41,17 +63,18 @@
 	--night: #f6f4fc;
 	--raised: #ffffff;
 	--sunk: #ece8f8;
-	--line: #d9d3ee;
+	--line: #b9b0d9;
+	--line-strong: #6f6799;
 	--vellum: #1d1838;
 	--muted: #5d5680;
 	--lumen: #5b3cc4;
 	--lumen-strong: #3f2595;
 	--lumen-ink: #ffffff;
-	--taint: #a35a00;
+	--taint: #8f4f00;
 	--taint-wash: rgba(214, 133, 18, 0.16);
 	--refusal: #c0264a;
 	--refusal-wash: rgba(192, 38, 74, 0.08);
-	--ok: #17794a;
+	--ok: #126a40;
 }
 
 *,
@@ -225,7 +248,7 @@ svg {
 	font-weight: 600;
 	font-size: var(--step-0);
 	text-decoration: none;
-	border: 1px solid var(--line);
+	border: 1px solid var(--line-strong);
 	color: var(--vellum);
 	background: transparent;
 	cursor: pointer;
@@ -308,6 +331,63 @@ svg {
 }
 .tok-n {
 	color: var(--ok);
+}
+
+/* Information-flow marks. Each role has a color and a line style, so the meaning
+   does not depend on color: untrusted is a dashed underline, refused is a wavy
+   underline, trusted is a solid underline. */
+mark.taint,
+mark.refused,
+mark.trusted {
+	color: inherit;
+	background: transparent;
+	border-radius: 3px;
+	padding: 0 0.1em;
+	text-decoration-line: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+	text-decoration-skip-ink: none;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+mark.taint {
+	background: var(--taint-wash);
+	text-decoration-style: dashed;
+	text-decoration-color: var(--taint);
+}
+mark.refused {
+	background: var(--refusal-wash);
+	text-decoration-style: wavy;
+	text-decoration-color: var(--refusal);
+}
+mark.trusted {
+	text-decoration-style: solid;
+	text-decoration-color: var(--lumen);
+}
+
+.legend {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	font-size: var(--step--1);
+	color: var(--muted);
+}
+.legend li {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+.legend mark {
+	font-family: var(--font-code);
+	font-size: 0.82rem;
+	color: var(--vellum);
+}
+.legend strong {
+	color: var(--vellum);
+	font-weight: 650;
 }
 
 /* Terminal output. */

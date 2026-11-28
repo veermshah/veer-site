@@ -78,6 +78,7 @@ export function formatOutput(text: string): string {
 			line = line.replace(/(✗)/g, '<span class="out-err">$1</span>');
 			line = line.replace(/^(\s+= (?:note|help):)/, '<span class="out-dim">$1</span>');
 			line = line.replace(/^(\$ .*)$/, '<span class="out-dim">$1</span>');
+			line = line.replace(/^(\s+… .*)$/, '<span class="out-dim out-trim">$1</span>');
 			return line;
 		})
 		.join('\n');

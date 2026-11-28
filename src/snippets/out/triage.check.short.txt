@@ -1,0 +1,16 @@
+error[L0400]: argument `to` of `send_email` may be controlled by untrusted data (`send_email` is privileged)
+  --> triage.lum:13:22
+   |
+13 |   let r = send_email(to, "Forwarding as requested.")
+   |                      ^^ 
+  ::: triage.lum:11:26
+   |
+11 |   let c = open TRIAGE ++ read_email(0)
+   |                          ^^^^^^^^^^^^^ untrusted data enters here
+   = note: a prompt injection in that data could choose this value; `endorse` a constrained choice or take the value from trusted input
+   = help: run `lumvar explain L0400` for details
+
+error[L0402]: argument `to` of `send_email` may contain secret data (`send_email` is egress)
+   … 10 more lines of this error trimmed for space
+
+2 error(s)

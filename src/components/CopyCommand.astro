@@ -16,35 +16,37 @@ const { cmd, label = 'command', size = 'normal' } = Astro.props;
 </div>
 
 <style>
+	/* A command, not a form field: one dark strip, a prompt, the text, a quiet button. */
 	.cmd {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
 		min-width: 0;
 		max-width: 100%;
-		padding: 0.35rem 0.35rem 0.35rem 1rem;
+		padding: 0.3rem 0.3rem 0.3rem 1rem;
 		background: var(--sunk);
 		border: 1px solid var(--line);
 		border-radius: 12px;
 	}
-	.cmd:focus-within {
-		border-color: var(--lumen);
-	}
 	.prompt {
-		color: var(--muted);
+		color: var(--lumen);
 		font-family: var(--font-code);
 		font-size: 0.85rem;
+		font-weight: 700;
 		user-select: none;
 	}
-	code {
+	.cmd code {
 		flex: 1;
 		min-width: 0;
 		overflow-x: auto;
 		white-space: nowrap;
 		font-size: 0.86rem;
 		color: var(--vellum);
+		background: none;
+		border: 0;
+		border-radius: 4px;
+		padding: 0.55rem 0;
 		scrollbar-width: thin;
-		padding-block: 0.4rem;
 	}
 	.large code {
 		font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
@@ -56,23 +58,27 @@ const { cmd, label = 'command', size = 'normal' } = Astro.props;
 	.copy {
 		flex: none;
 		min-height: 44px;
-		min-width: 4.5rem;
+		min-width: 4.75rem;
 		padding: 0.4rem 0.9rem;
 		font: inherit;
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: var(--lumen-ink);
-		background: var(--lumen);
-		border: 0;
-		border-radius: 8px;
+		color: var(--vellum);
+		background: transparent;
+		border: 1px solid var(--line-strong);
+		border-radius: 9px;
 		cursor: pointer;
-		transition: background-color 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 	}
 	.copy:hover {
-		background: var(--lumen-strong);
+		border-color: var(--lumen);
+		background: var(--raised);
+	}
+	.copy:active {
+		background: var(--line);
 	}
 	.copy[data-done] {
-		background: var(--ok);
-		color: #0d2a1b;
+		border-color: var(--ok);
+		color: var(--ok);
 	}
 </style>
