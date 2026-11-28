@@ -28,7 +28,7 @@ Near zero, numbers become *subnormal* (no implicit leading 1), and the error is 
 | `fp8_e4m3` | 4 / 3 | 448 | 6.25 % | weights, activations, **KV cache** |
 | `fp8_e5m2` | 5 / 2 | 57,344 | 12.5 % | gradients |
 
-bf16 keeps f32's range with fewer mantissa bits, which is why it replaced f16 for training. **FP8 E4M3 tops out at 448**: quantize a value of 1,000 without scaling and it saturates. Veer catches that at compile time (`V0302`), because each tensor's type carries a magnitude bound.
+bf16 keeps f32's range with fewer mantissa bits, which is why it replaced f16 for training. **FP8 E4M3 tops out at 448**: quantize a value of 1,000 without scaling and it saturates. Lumvar catches that at compile time (`L0302`), because each tensor's type carries a magnitude bound.
 
 ## Integer quantization with a scale
 
@@ -71,12 +71,12 @@ Worst case: **|x̂ − x| ≤ 0.25 × block max.** The weak point is the power-o
 | `nvfp4` | 4.5 | 17.7 % | block max (16) |
 | `mxfp4`, `mxfp4_oas` | 4.25 | 25 % | block max (32) |
 
-These are exactly the constants in Veer's `veer-numerics` crate, each one property-tested against a bit-exact simulator.
+These are exactly the constants in Lumvar's `lumvar-numerics` crate, each one property-tested against a bit-exact simulator.
 
 ## What gets quantized
 
 - **Weights**: static, quantized once (GPTQ, AWQ, MXFP4 checkpoints).
 - **Activations**: dynamic, quantized on the fly before a matmul.
-- **KV cache**: an FP8 KV cache halves the memory from [chapter 2](/learn/kv-cache/). In Veer, `kv: fp8_e4m3` in a model declaration changes the planner's bytes-per-token.
+- **KV cache**: an FP8 KV cache halves the memory from [chapter 2](/learn/kv-cache/). In Lumvar, `kv: fp8_e4m3` in a model declaration changes the planner's bytes-per-token.
 
 Next: [6. Error analysis →](/learn/error-analysis/)

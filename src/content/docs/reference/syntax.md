@@ -1,6 +1,6 @@
 ---
 title: Syntax
-description: Lexical structure and the complete grammar of Veer in EBNF.
+description: Lexical structure and the complete grammar of Lumvar in EBNF.
 ---
 
 ## Lexical structure

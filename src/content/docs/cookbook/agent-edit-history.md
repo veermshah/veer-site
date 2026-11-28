@@ -1,15 +1,15 @@
 ---
 title: "Agent loop with KV editing"
-description: "Veer cookbook: agent loop with kv editing."
+description: "Lumvar cookbook: agent loop with kv editing."
 sidebar:
   order: 2
 ---
 
 A three-step debugging agent whose tool returns up to 2,048 tokens per call. After each step the observation is replaced in the cache by a short note, in the style of Leyline's KV directives, so the context grows by about 100 tokens per step instead of 2,000.
 
-File: `examples/agent_edit_history.veer` (included in every [release download](/download/))
+File: `examples/agent_edit_history.lum` (included in every [release download](/download/))
 
-```veer
+```lumvar
 // An agent loop whose tool outputs are large. After each step the bulky
 // observation is replaced by a short note *in the KV cache* (splice), so the
 // context stays small, the way Leyline-style KV editing proposes.
@@ -40,7 +40,7 @@ fn main() {
 ## Static plan
 
 ```text
-$ veer plan examples/agent_edit_history.veer --entry main
+$ lumvar plan examples/agent_edit_history.lum --entry main
 plan for `main`
   model llama      kv=bf16 · 128.00 KiB/token · page 16 tok · max_ctx 32,768
   peak KV memory    346.00 MiB  (budget 1.00 GiB ✓)  at line 19
@@ -83,18 +83,18 @@ plan for `main`
                     seg11 (text, 2048 tok) used at steps [5, 6, 7]
 
 warning[W0210]: splicing `obs` re-prefills up to 67 following tokens
-  --> examples/agent_edit_history.veer:19:9
+  --> examples/agent_edit_history.lum:19:9
    |
 19 |     c = splice c4 at obs with "(observation summarized)"
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ 
    = note: engines with position-corrected KV editing (Leyline-style) can avoid this; splice near the end to avoid it everywhere
-   = help: run `veer explain W0210` for details
+   = help: run `lumvar explain W0210` for details
 ```
 
 ## Simulated run
 
 ```text
-$ veer run examples/agent_edit_history.veer --stats
+$ lumvar run examples/agent_edit_history.lum --stats
 step 0 -> bug memory memory reply context agent memory
 step 1 -> no no no draft page review page yes
 step 2 -> memory prefix check review reply plan summary
@@ -112,5 +112,5 @@ block maybe shared fix yes reply agent draft reply bug agent no
 
 - Planned with the splice: **peak 346 MiB, longest context 2,579 tokens, prefill ≤ 6,674**.
 - The same program without the splice plans at **peak 854 MiB, longest context 6,769 tokens, prefill ≤ 6,401**. The splice trades about 270 tokens of re-prefill for 2.5× less memory, and both numbers are known before running.
-- The label `obs` is added and spliced away within each iteration, which is what the loop rule (`V0104`) requires.
+- The label `obs` is added and spliced away within each iteration, which is what the loop rule (`L0104`) requires.
 - Bind the tool to a real command with `--tool search='./search.sh'`.

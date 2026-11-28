@@ -1,15 +1,15 @@
 ---
 title: Glossary
-description: Short definitions of every inference, numerics, and PL term used in the Veer docs.
+description: Short definitions of every inference, numerics, and PL term used in the Lumvar docs.
 ---
 
-**Abstract interpretation.** Running a program on over-approximating abstract values to compute guaranteed bounds. Veer's planner is one. [Ch. 7](/learn/type-systems/)
+**Abstract interpretation.** Running a program on over-approximating abstract values to compute guaranteed bounds. Lumvar's planner is one. [Ch. 7](/learn/type-systems/)
 
-**Affine / linear type.** A value that may be used at most once (affine) or exactly once (linear). Veer contexts are linear. [Ch. 7](/learn/type-systems/)
+**Affine / linear type.** A value that may be used at most once (affine) or exactly once (linear). Lumvar contexts are linear. [Ch. 7](/learn/type-systems/)
 
 **Attention.** The transformer operation where each token mixes the values of earlier tokens, weighted by query–key similarity. [Ch. 2](/learn/kv-cache/)
 
-**Block (page).** Fixed-size unit of KV-cache allocation in paged attention, set by a model's `block:` in Veer. [Ch. 3](/learn/serving/)
+**Block (page).** Fixed-size unit of KV-cache allocation in paged attention, set by a model's `block:` in Lumvar. [Ch. 3](/learn/serving/)
 
 **Block scaling / microscaling.** Giving each small group of elements its own scale factor (MXFP4: 32 elements, NVFP4: 16). [Ch. 5](/learn/number-formats/)
 
@@ -17,7 +17,7 @@ description: Short definitions of every inference, numerics, and PL term used in
 
 **Constrained decoding.** Masking tokens during generation so the output matches a grammar or JSON schema. `as json<T>`, `as choice[...]`. [Ch. 4](/learn/agents/)
 
-**Context.** In Veer, a linear handle `Ctx<M>` to a sequence of tokens and its KV cache on model `M`.
+**Context.** In Lumvar, a linear handle `Ctx<M>` to a sequence of tokens and its KV cache on model `M`.
 
 **Continuous batching.** Letting requests join and leave a decode batch at every step. [Ch. 1](/learn/llm-inference/)
 
@@ -47,7 +47,7 @@ description: Short definitions of every inference, numerics, and PL term used in
 
 **Span.** A labelled region of a context (`#[name]`) that `splice` can replace. [Tutorial 4](/tutorial/splice/)
 
-**Speculative decoding.** A draft model proposes tokens that the target model verifies in parallel. Veer's `speculate` gives the transactional cache semantics it needs. [Ch. 3](/learn/serving/)
+**Speculative decoding.** A draft model proposes tokens that the target model verifies in parallel. Lumvar's `speculate` gives the transactional cache semantics it needs. [Ch. 3](/learn/serving/)
 
 **Splice.** Replacing a labelled span inside a context. Later tokens are re-prefilled (or position-corrected). [Tutorial 4](/tutorial/splice/)
 

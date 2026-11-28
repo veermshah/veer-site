@@ -2,24 +2,24 @@
 const repo = 'https://github.com/veermshah/veer-site';
 const dl = `${repo}/releases/latest/download`;
 const targets = [
-	{ os: 'mac', label: 'macOS (Apple Silicon)', file: 'veer-cli-aarch64-apple-darwin.tar.xz', arch: 'arm' },
-	{ os: 'mac', label: 'macOS (Intel)', file: 'veer-cli-x86_64-apple-darwin.tar.xz', arch: 'x86' },
-	{ os: 'windows', label: 'Windows x64 installer (.msi)', file: 'veer-cli-x86_64-pc-windows-msvc.msi', arch: 'x86' },
-	{ os: 'windows', label: 'Windows x64 (.zip)', file: 'veer-cli-x86_64-pc-windows-msvc.zip', arch: 'x86' },
-	{ os: 'linux', label: 'Linux x64', file: 'veer-cli-x86_64-unknown-linux-gnu.tar.xz', arch: 'x86' },
-	{ os: 'linux', label: 'Linux ARM64', file: 'veer-cli-aarch64-unknown-linux-gnu.tar.xz', arch: 'arm' },
+	{ os: 'mac', label: 'macOS (Apple Silicon)', file: 'lumvar-cli-aarch64-apple-darwin.tar.xz', arch: 'arm' },
+	{ os: 'mac', label: 'macOS (Intel)', file: 'lumvar-cli-x86_64-apple-darwin.tar.xz', arch: 'x86' },
+	{ os: 'windows', label: 'Windows x64 installer (.msi)', file: 'lumvar-cli-x86_64-pc-windows-msvc.msi', arch: 'x86' },
+	{ os: 'windows', label: 'Windows x64 (.zip)', file: 'lumvar-cli-x86_64-pc-windows-msvc.zip', arch: 'x86' },
+	{ os: 'linux', label: 'Linux x64', file: 'lumvar-cli-x86_64-unknown-linux-gnu.tar.xz', arch: 'x86' },
+	{ os: 'linux', label: 'Linux ARM64', file: 'lumvar-cli-aarch64-unknown-linux-gnu.tar.xz', arch: 'arm' },
 ];
-const sh = `curl --proto '=https' --tlsv1.2 -LsSf ${dl}/veer-cli-installer.sh | sh`;
-const ps = `powershell -ExecutionPolicy Bypass -c "irm ${dl}/veer-cli-installer.ps1 | iex"`;
+const sh = `curl --proto '=https' --tlsv1.2 -LsSf ${dl}/lumvar-cli-installer.sh | sh`;
+const ps = `powershell -ExecutionPolicy Bypass -c "irm ${dl}/lumvar-cli-installer.ps1 | iex"`;
 ---
 
-<div class="veer-dl not-content">
+<div class="lumvar-dl not-content">
 	<div class="primary">
-		<p class="detected">Detected: <strong id="veer-os">your system</strong></p>
-		<a id="veer-primary" class="btn" href={`${repo}/releases/latest`}>Download Veer</a>
-		<p class="cmd-label" id="veer-cmd-label">Or install from a terminal:</p>
-		<pre id="veer-cmd"><code>{sh}</code></pre>
-		<button id="veer-copy" class="copy" type="button">Copy command</button>
+		<p class="detected">Detected: <strong id="lumvar-os">your system</strong></p>
+		<a id="lumvar-primary" class="btn" href={`${repo}/releases/latest`}>Download Lumvar</a>
+		<p class="cmd-label" id="lumvar-cmd-label">Or install from a terminal:</p>
+		<pre id="lumvar-cmd"><code>{sh}</code></pre>
+		<button id="lumvar-copy" class="copy" type="button">Copy command</button>
 	</div>
 	<h3>All downloads</h3>
 	<ul class="grid">
@@ -54,17 +54,17 @@ const ps = `powershell -ExecutionPolicy Bypass -c "irm ${dl}/veer-cli-installer.
 		if (os === 'linux' && /aarch64|arm64/i.test(ua + plat)) arch = 'arm';
 		const pick = targets.find((t) => t.os === os && t.arch === arch) || targets.find((t) => t.os === os);
 		const names = { mac: 'macOS', windows: 'Windows', linux: 'Linux' };
-		document.getElementById('veer-os').textContent = `${names[os]} (${arch === 'arm' ? 'ARM64' : 'x64'})`;
-		const btn = document.getElementById('veer-primary');
+		document.getElementById('lumvar-os').textContent = `${names[os]} (${arch === 'arm' ? 'ARM64' : 'x64'})`;
+		const btn = document.getElementById('lumvar-primary');
 		btn.href = `${dl}/${pick.file}`;
 		btn.textContent = `Download for ${pick.label}`;
 		const cmd = os === 'windows' ? ps : sh;
-		document.getElementById('veer-cmd').firstChild.textContent = cmd;
-		document.getElementById('veer-cmd-label').textContent = os === 'windows' ? 'Or install from PowerShell:' : 'Or install from a terminal:';
-		document.querySelectorAll('.veer-dl li').forEach((li) => {
+		document.getElementById('lumvar-cmd').firstChild.textContent = cmd;
+		document.getElementById('lumvar-cmd-label').textContent = os === 'windows' ? 'Or install from PowerShell:' : 'Or install from a terminal:';
+		document.querySelectorAll('.lum-dl li').forEach((li) => {
 			if (li.dataset.os === os) li.classList.add('match');
 		});
-		document.getElementById('veer-copy').addEventListener('click', async (e) => {
+		document.getElementById('lumvar-copy').addEventListener('click', async (e) => {
 			try {
 				await navigator.clipboard.writeText(cmd);
 				e.target.textContent = 'Copied';
@@ -76,7 +76,7 @@ const ps = `powershell -ExecutionPolicy Bypass -c "irm ${dl}/veer-cli-installer.
 </script>
 
 <style>
-	.veer-dl { margin-top: 1.5rem; }
+	.lum-dl { margin-top: 1.5rem; }
 	.primary {
 		border: 1px solid var(--sl-color-gray-5);
 		border-radius: 0.75rem;

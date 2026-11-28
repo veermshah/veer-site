@@ -8,7 +8,7 @@ description: Try a continuation transactionally with speculate, commit, and roll
 - `commit (ctx, value)`: keep the new context and return `value`, or
 - `rollback value`: throw away everything the block did and return the original context with `value`.
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128 }
 
 fn plausible(s: str<=64) -> bool {
@@ -31,10 +31,10 @@ The result type is `(Ctx<llama>, str<=64)`: the commit value `str<=64` joined wi
 ## The rules
 
 - Inside the block, the speculated context shares all of the original's cache: starting a speculation costs no memory.
-- Every path must end in `commit` or `rollback` (`V0130`). Falling off the end would leave the transaction undecided.
+- Every path must end in `commit` or `rollback` (`L0130`). Falling off the end would leave the transaction undecided.
 - Contexts created inside the block are **released automatically** on commit (except the committed one) and on rollback. This is the one place you don't need `drop`.
-- Other contexts from outside the block are **frozen** inside it (`V0131`), so a rollback really restores the exact prior state.
-- `return` isn't allowed inside `speculate` (`V0132`).
+- Other contexts from outside the block are **frozen** inside it (`L0131`), so a rollback really restores the exact prior state.
+- `return` isn't allowed inside `speculate` (`L0132`).
 
 ## How the planner sees it
 

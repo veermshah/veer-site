@@ -1,17 +1,17 @@
 ---
 title: Quickstart
-description: Write, check, plan, and run your first Veer program in five minutes.
+description: Write, check, plan, and run your first Lumvar program in five minutes.
 ---
 
 ## 1. Write a program
 
-Save this as `hello.veer`:
+Save this as `hello.lum`:
 
-```veer
+```lumvar
 model tiny = "Qwen/Qwen2.5-0.5B-Instruct" { layers: 24, kv_heads: 2, head_dim: 64, kv: bf16 }
 
 fn main() {
-  let c = open tiny ++ "Say hello to Veer in five words:"
+  let c = open tiny ++ "Say hello to Lumvar in five words:"
   let (c, reply) = gen c max 16
   print(reply)
   drop c
@@ -26,7 +26,7 @@ fn main() {
 ## 2. Check it
 
 ```sh
-$ veer check hello.veer
+$ lumvar check hello.lum
 ok: 1 function(s) checked, 1 planned
   main             peak KV ≤ 768.00 KiB · prefill ≤ 33 tok · decode ≤ 16 tok
 ```
@@ -34,15 +34,15 @@ ok: 1 function(s) checked, 1 planned
 Delete the `drop c` line and check again:
 
 ```text
-error[V0102]: context `c` is never consumed
- --> hello.veer:8:1
+error[L0102]: context `c` is never consumed
+ --> hello.lum:8:1
    = note: drop it with `drop`, return it, or pass it on: leaked contexts would hold KV memory forever
 ```
 
 ## 3. Plan it
 
 ```sh
-$ veer plan hello.veer
+$ lumvar plan hello.lum
 plan for `main`
   model tiny       kv=bf16 · 12.00 KiB/token · page 16 tok
   peak KV memory    768.00 KiB  at line 6
@@ -63,7 +63,7 @@ Where do the numbers come from?
 ## 4. Run it
 
 ```sh
-$ veer run hello.veer --stats
+$ lumvar run hello.lum --stats
 context maybe
 
 ── engine: sim ──

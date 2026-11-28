@@ -1,18 +1,18 @@
 ---
 title: Playground
-description: Check, plan, and run Veer programs in your browser. The real compiler, compiled to WebAssembly.
+description: Check, plan, and run Lumvar programs in your browser. The real compiler, compiled to WebAssembly.
 template: splash
 ---
 
 import Playground from '../../components/Playground.astro';
 
-The real Veer compiler, planner, and simulated engine, compiled to WebAssembly and running in your browser. Nothing is sent to a server. Pick an example or write your own, then:
+The real Lumvar compiler, planner, and simulated engine, compiled to WebAssembly and running in your browser. Nothing is sent to a server. Pick an example or write your own, then:
 
-- **Check**: type-check, verify budgets, and check information flow (`veer check`)
-- **Plan**: proven peak KV memory, prefill and decode tokens, sharing, splice costs, context DAG (`veer plan`)
-- **Types**: inferred signatures, including tensor error bounds (`veer types`)
-- **Run**: execute `main` on the simulated engine and compare measured numbers with the plan (`veer run --stats`)
+- **Check**: type-check, verify budgets, and check information flow (`lumvar check`)
+- **Plan**: proven peak KV memory, prefill and decode tokens, sharing, splice costs, context DAG (`lumvar plan`)
+- **Types**: inferred signatures, including tensor error bounds (`lumvar types`)
+- **Run**: execute `main` on the simulated engine and compare measured numbers with the plan (`lumvar run --stats`)
 
-Try breaking things: delete a `drop`, use a context twice, lower a `@budget`, or add `@accuracy(rel <= 0.25)` to `mlp_mxfp4` in `quant_mlp.veer`. In `inbox_agent.veer`, change `rollback v` to `commit (c, v)` and the compiler shows how the email could steer `send_email`.
+Try breaking things: delete a `drop`, use a context twice, lower a `@budget`, or add `@accuracy(rel <= 0.25)` to `mlp_mxfp4` in `quant_mlp.lum`. In `inbox_agent.lum`, change `rollback v` to `commit (c, v)` and the compiler shows how the email could steer `send_email`.
 
 <Playground />

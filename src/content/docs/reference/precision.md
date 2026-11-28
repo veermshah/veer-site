@@ -25,7 +25,7 @@ A tensor type carries (m, e): ‖exact‖∞ ≤ m, ‖computed − exact‖∞ 
 
 | operation | m' | e' |
 |---|---|---|
-| `quant(t, f)` per-element | m | e + u_f(m + e) + floor_f, and requires m + e ≤ max_f (`V0302`) |
+| `quant(t, f)` per-element | m | e + u_f(m + e) + floor_f, and requires m + e ≤ max_f (`L0302`) |
 | `quant(t, f)` scaled | m | e + c_f(m + e) |
 | `a + b`, `add(a, b)` | m_a + m_b | e_a + e_b + u(m' + e_a + e_b) |
 | `a @ b`, `matmul` (inner dim K) | K m_a m_b | K(e_a m_b + m_a e_b + e_a e_b) + γ_K K (m_a + e_a)(m_b + e_b) |
@@ -35,11 +35,11 @@ A tensor type carries (m, e): ‖exact‖∞ ≤ m, ‖computed − exact‖∞ 
 | `rand_uniform(shape, lo, hi, seed)` | max(\|lo\|, \|hi\|) | 0 |
 | `zeros(shape)` | 0 | 0 |
 
-Shapes: matmul needs `[m, k] @ [k, n]`; add needs equal shapes, or a `[1, n]` row broadcast over `[m, n]` (`V0300`).
+Shapes: matmul needs `[m, k] @ [k, n]`; add needs equal shapes, or a `[1, n]` row broadcast over `[m, n]` (`L0300`).
 
 ## Contracts
 
-`@accuracy(abs <= x)` requires e ≤ x for the returned tensor. `@accuracy(rel <= x)` requires e/m ≤ x. Violations are `V0301`, reported with the inferred type.
+`@accuracy(abs <= x)` requires e ≤ x for the returned tensor. `@accuracy(rel <= x)` requires e/m ≤ x. Violations are `L0301`, reported with the inferred type.
 
 ## Runtime
 

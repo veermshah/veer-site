@@ -3,7 +3,7 @@ title: The planner
 description: How the static planner computes sound bounds on KV memory, prefill, decode, and splice cost, and what it assumes.
 ---
 
-The planner is an **abstract interpreter** ([background](/learn/type-systems/)) that runs after type checking. `veer check` plans `main` and every function with a `@budget`. `veer plan --entry f` plans any function.
+The planner is an **abstract interpreter** ([background](/learn/type-systems/)) that runs after type checking. `lumvar check` plans `main` and every function with a `@budget`. `lumvar plan --entry f` plans any function.
 
 ## What it computes
 
@@ -13,7 +13,7 @@ The planner is an **abstract interpreter** ([background](/learn/type-systems/)) 
 | `live at peak` | which contexts were live at the peak, their token counts, and how many are shared |
 | `prefill tokens` | max over paths of prompt tokens prefilled: prefixes once, `++` text, BOS, splice replacement and tail |
 | `decode tokens` | max over paths of tokens generated (sum of `max`) |
-| `longest context` | longest any context can get, checked against `max_ctx` (`V0202`) |
+| `longest context` | longest any context can get, checked against `max_ctx` (`L0202`) |
 | `fork` lines | tokens shared by each fork and the bytes saved versus copying |
 | `splice` lines | worst-case re-prefill per splice (`W0210`) |
 | `context DAG` | the sequence of context operations with input/output handles |
@@ -29,9 +29,9 @@ The planner is an **abstract interpreter** ([background](/learn/type-systems/)) 
 
 ## Soundness
 
-**Claim:** for every execution of a well-typed program, on an engine that implements Veer's [memory model](/reference/contexts/), measured peak KV bytes ≤ planned, measured prefill ≤ planned, measured decode ≤ planned, and nothing is left resident at the end besides prefixes.
+**Claim:** for every execution of a well-typed program, on an engine that implements Lumvar's [memory model](/reference/contexts/), measured peak KV bytes ≤ planned, measured prefill ≤ planned, measured decode ≤ planned, and nothing is left resident at the end besides prefixes.
 
-**Evidence:** `crates/veer-runtime/tests/plan_soundness.rs` checks this on 400 random programs per run (forks, branches, loops, splices, speculation, four KV formats, four page sizes) against the simulated engine, which implements the memory model exactly. A test that plants a deliberate under-estimate makes it fail.
+**Evidence:** `crates/lumvar-runtime/tests/plan_soundness.rs` checks this on 400 random programs per run (forks, branches, loops, splices, speculation, four KV formats, four page sizes) against the simulated engine, which implements the memory model exactly. A test that plants a deliberate under-estimate makes it fail.
 
 ## Assumptions
 

@@ -3,21 +3,21 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import veerGrammar from './veer.tmLanguage.json' with { type: 'json' };
+import lumvarGrammar from './lumvar.tmLanguage.json' with { type: 'json' };
 
 export default defineConfig({
 	markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
-	site: process.env.SITE_URL || 'https://veer-lang.vercel.app',
+	site: process.env.SITE_URL || 'https://lumvar-lang.vercel.app',
 	integrations: [
 		starlight({
-			title: 'Veer',
+			title: 'Lumvar',
 			description: 'A language where LLM contexts are typed, linear values and the compiler proves KV-cache memory, cost, and numeric accuracy.',
 			logo: { src: './src/assets/logo.svg', replacesTitle: false },
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/veermshah/veer-site' }],
 			editLink: { baseUrl: 'https://github.com/veermshah/veer-site/edit/main/' },
 			customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
-			expressiveCode: { shiki: { langs: [veerGrammar] } },
+			expressiveCode: { shiki: { langs: [lumvarGrammar] } },
 			lastUpdated: true,
 			sidebar: [
 				{ label: 'Download', link: '/download/' },
@@ -27,7 +27,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Installation', slug: 'start/installation' },
 						{ label: 'Quickstart', slug: 'start/quickstart' },
-						{ label: 'Why Veer?', slug: 'start/why-veer' },
+						{ label: 'Why Lumvar?', slug: 'start/why-lumvar' },
 					],
 				},
 				{

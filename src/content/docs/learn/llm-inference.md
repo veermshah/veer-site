@@ -11,7 +11,7 @@ A useful consequence: **every token covers at least one byte**, so
 
 $$\text{tokens}(s) \le \text{bytes}(s).$$
 
-Veer uses exactly this fact. A string literal of 40 bytes has the type `str<=40`: it is *at most* 40 tokens, whatever tokenizer the model uses. The bound is loose (English averages about 4 bytes per token), but it is **sound**: it can never be too small. A sound bound is what lets the compiler make guarantees.
+Lumvar uses exactly this fact. A string literal of 40 bytes has the type `str<=40`: it is *at most* 40 tokens, whatever tokenizer the model uses. The bound is loose (English averages about 4 bytes per token), but it is **sound**: it can never be too small. A sound bound is what lets the compiler make guarantees.
 
 ## The autoregressive loop
 
@@ -26,9 +26,9 @@ step 3:  The cache is full. → <end>
 
 Each step appends the chosen token and runs the model again. The choice is made by **sampling** from the distribution: `temperature = 0` always takes the most likely token (deterministic), higher temperatures add randomness. Generation stops at an end-of-sequence token, a **stop string**, or a **maximum token count**.
 
-In Veer this is `gen`:
+In Lumvar this is `gen`:
 
-```veer
+```lumvar
 let (c, reply) = gen c ++ "Answer:" max 64 stop "\n"
 ```
 
@@ -47,15 +47,15 @@ Running a request has two very different phases.
 | tokens per step | the whole prompt | 1 (per request) |
 | bottleneck | compute (FLOPs) | memory bandwidth |
 | metric | TTFT | TPOT / inter-token latency |
-| Veer counts it as | `prefill tokens` | `decode tokens` |
+| Lumvar counts it as | `prefill tokens` | `decode tokens` |
 
-This is why `veer plan` reports the two separately: they cost different resources, and they are optimized differently. Prefill tokens that are **shared** (already in cache) cost nothing to recompute, which is the whole point of prefix sharing. Re-prefilling the same tokens after an edit is pure waste, which is what `splice` cost reports expose.
+This is why `lumvar plan` reports the two separately: they cost different resources, and they are optimized differently. Prefill tokens that are **shared** (already in cache) cost nothing to recompute, which is the whole point of prefix sharing. Re-prefilling the same tokens after an edit is pure waste, which is what `splice` cost reports expose.
 
 ## Batching
 
 A GPU serving one decode stream is mostly idle (memory-bound, little math). Servers therefore **batch** many requests: every decode step processes one token from each of, say, 64 requests, reusing each weight read 64 times. *Continuous batching* (introduced by the Orca paper) lets requests join and leave the batch at every step instead of waiting for the slowest one.
 
-Batch size is limited mostly by **KV-cache memory**: every request in the batch needs its own cache resident on the GPU. That is the subject of the next chapter, and it is the resource Veer's planner bounds.
+Batch size is limited mostly by **KV-cache memory**: every request in the batch needs its own cache resident on the GPU. That is the subject of the next chapter, and it is the resource Lumvar's planner bounds.
 
 ## Key takeaways
 

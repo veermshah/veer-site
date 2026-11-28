@@ -21,7 +21,7 @@ description: Semantics, types, and planner accounting of every context operation
 
 ## Constraints
 
-- `as json<S>` constrains output to schema `S` and returns an `S` record. The minimal valid value must fit in `max` (`V0116`).
+- `as json<S>` constrains output to schema `S` and returns an `S` record. The minimal valid value must fit in `max` (`L0116`).
 - `as choice["a", "b"]` constrains output to one of the strings and returns `str<=longest`.
 - `stop "s"` ends generation at the first occurrence of `s` (excluded from the output).
 

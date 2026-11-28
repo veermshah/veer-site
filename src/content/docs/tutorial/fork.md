@@ -7,7 +7,7 @@ description: Share a prefix between branches with fork and prefix declarations, 
 
 `fork c` consumes one context and returns **two** that share every token `c` had. The shared part is stored once (see [identical prefixes give identical caches](/learn/kv-cache/)):
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128 }
 
 fn main() {
@@ -21,7 +21,7 @@ fn main() {
 }
 ```
 
-`veer plan` reports the sharing:
+`lumvar plan` reports the sharing:
 
 ```text
   fork  line 6     shares 2,001 tokens, saves 252.00 MiB vs copying
@@ -31,7 +31,7 @@ fn main() {
 
 A `prefix` is a context root that lives for the whole program and is shared by everything opened from it, such as a system prompt:
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128 }
 prefix SYS: llama = "You are a terse assistant."
 
@@ -51,7 +51,7 @@ The prefix is prefilled once, counted once in memory (`resident prefixes` in the
 
 To branch many times from one root, fork and keep one half:
 
-```veer
+```lumvar
 model qwen = "Qwen/Qwen2.5-7B-Instruct" { layers: 28, kv_heads: 4, head_dim: 128 }
 prefix TASK: qwen = "Propose a name for a KV-cache-aware programming language."
 
@@ -68,6 +68,6 @@ fn main() {
 }
 ```
 
-`root = keep` is an **assignment** to an existing variable. It's allowed because `root` was consumed by the `fork`. Assigning to a context that is still live would leak it (`V0102`).
+`root = keep` is an **assignment** to an existing variable. It's allowed because `root` was consumed by the `fork`. Assigning to a context that is still live would leak it (`L0102`).
 
 Next: [3. Structured generation →](/tutorial/structured/)

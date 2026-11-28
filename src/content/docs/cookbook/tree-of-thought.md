@@ -1,15 +1,15 @@
 ---
 title: "Tree-of-thought search"
-description: "Veer cookbook: tree-of-thought search."
+description: "Lumvar cookbook: tree-of-thought search."
 sidebar:
   order: 3
 ---
 
 Breadth-limited tree search over a shared problem statement: each level forks `WIDTH` branches from the root, generates a thought, and judges it with a constrained `choice`.
 
-File: `examples/tree_of_thought.veer` (included in every [release download](/download/))
+File: `examples/tree_of_thought.lum` (included in every [release download](/download/))
 
-```veer
+```lumvar
 // Tree of thought: one shared problem prefix, WIDTH branches explored
 // level by level, each judged with a constrained choice.
 model qwen = "Qwen/Qwen2.5-7B-Instruct" { layers: 28, kv_heads: 4, head_dim: 128, kv: bf16 }
@@ -43,7 +43,7 @@ fn main() {
 ## Static plan
 
 ```text
-$ veer plan examples/tree_of_thought.veer --entry main
+$ lumvar plan examples/tree_of_thought.lum --entry main
 plan for `main`
   model qwen       kv=bf16 · 56.00 KiB/token · page 16 tok
   peak KV memory    19.25 MiB  (budget 512.00 MiB ✓)  at line 19
@@ -89,7 +89,7 @@ plan for `main`
 ## Simulated run
 
 ```text
-$ veer run examples/tree_of_thought.veer --stats
+$ lumvar run examples/tree_of_thought.lum --stats
 best thought: tool prefix maybe shared draft tool test context bug tool the check maybe fix yes yes
 
 ── engine: sim ──

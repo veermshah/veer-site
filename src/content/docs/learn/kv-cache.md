@@ -36,13 +36,13 @@ $$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072 \text{ bytes} = 128\text{
 
 The model's weights are about 16 GB in bf16. A few long conversations need as much memory as the model itself, which is why KV memory, not compute, usually limits how many users a GPU can serve.
 
-This is exactly the information in a Veer `model` declaration:
+This is exactly the information in a Lumvar `model` declaration:
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128, kv: fp8_e4m3 }
 ```
 
-`veer plan` prints `64.00 KiB/token` for this model: 128 KiB halved by the 1-byte fp8 KV format.
+`lumvar plan` prints `64.00 KiB/token` for this model: 128 KiB halved by the 1-byte fp8 KV format.
 
 ### Grouped-query attention (GQA)
 
@@ -52,15 +52,15 @@ Original transformers had one K/V head per query head. **Multi-query attention**
 
 Attention by itself has no notion of order, so models inject position information. Most current models use **rotary position embeddings (RoPE)**: the query and key vectors are *rotated* by an angle proportional to the token's position before the dot product.
 
-The consequence for caching: **a token's cached key depends on its absolute position.** If you delete 500 tokens from the middle of a context, every later token is now at a different position, and its cached key is wrong. The usual fix is to recompute (re-prefill) everything after the edit. Some newer work (for example Leyline) corrects the rotation instead of recomputing. Veer's `splice` reports the worst-case re-prefill cost so you can see and avoid it (see [chapter 4](/learn/agents/)).
+The consequence for caching: **a token's cached key depends on its absolute position.** If you delete 500 tokens from the middle of a context, every later token is now at a different position, and its cached key is wrong. The usual fix is to recompute (re-prefill) everything after the edit. Some newer work (for example Leyline) corrects the rotation instead of recomputing. Lumvar's `splice` reports the worst-case re-prefill cost so you can see and avoid it (see [chapter 4](/learn/agents/)).
 
 ## Identical prefixes give identical caches
 
 Causality plus deterministic computation means: **if two requests start with the same tokens, their KV caches for those tokens are identical.** A system prompt shared by a million requests needs to be prefilled and stored *once*.
 
-This is the most important optimization in modern serving, and it is the core of Veer's `fork`:
+This is the most important optimization in modern serving, and it is the core of Lumvar's `fork`:
 
-```veer
+```lumvar
 let c = open SYS ++ document         // prefilled once
 let (a, b) = fork c                  // a and b share every cached token of c
 let (a, x) = gen a ++ "Summarize:" max 128

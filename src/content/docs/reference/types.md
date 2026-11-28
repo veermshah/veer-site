@@ -1,6 +1,6 @@
 ---
 title: Types
-description: Every Veer type, subtyping, and how bounds are computed.
+description: Every Lumvar type, subtyping, and how bounds are computed.
 ---
 
 | Type | Values | Notes |
@@ -40,7 +40,7 @@ Any type can carry labels: `str<=512 @secret`, `doc: str<=4096 @untrusted`, `-> 
 
 `let` can carry an annotation, which is required when a variable will later be **assigned** a larger value:
 
-```veer
+```lumvar
 fn main() {
   let best: str<=96 = ""     // without the annotation `best` would be str<=0
   for i in 0..3 {
@@ -52,4 +52,4 @@ fn main() {
 
 ## Function summaries
 
-Functions are checked in call-graph order, callees first. A function's declared return type is checked against its body, and callers see a *refined* type: for tensors, the bound the body actually achieves rather than the declared one. `veer types` prints these summaries.
+Functions are checked in call-graph order, callees first. A function's declared return type is checked against its body, and callers see a *refined* type: for tensors, the bound the body actually achieves rather than the declared one. `lumvar types` prints these summaries.
