@@ -3,52 +3,170 @@
     {
       "code": "L0400",
       "column": 22,
-      "docs": "https://lumvar.veermickey.com/errors/l0400/",
+      "docs_url": "https://lumvar.veermickey.com/errors/l0400/",
       "end_column": 24,
       "end_line": 13,
       "explain": "Lumvar tracks where every value came from. Tool results are untrusted by default (they may contain text an attacker wrote, such as a web page or an email), and anything computed from untrusted data is untrusted too: a `gen` over a context that holds untrusted text, a string built from it, a branch taken because of it. A parameter of a `@privileged` tool, a parameter or return type marked `@trusted`, or a `let` annotated `@trusted` may only receive trusted data. This is what stops a prompt injection from choosing, say, the recipient of an email. Constrain the value to a fixed set of options and `endorse` it, or restructure the program so the trusted value comes from the user or the program itself.",
-      "labels": [
-        {
-          "column": 26,
-          "line": 11,
-          "message": "untrusted data enters here"
-        }
-      ],
+      "file": "triage.lum",
+      "help": "take `to` from trusted input (a literal, a constant, or an entry parameter), or quarantine the untrusted text and endorse one of a fixed set of values:\n  let (base, pick) = speculate base {\n    let (c, v) = gen base ++ untrusted_text ++ \"to?\" max 16 as choice[\"option_a\", \"option_b\"]\n    rollback v\n  }\n  let r = send_email(endorse(pick), ...)\nrun `lumvar explain L0400` for details",
+      "labels": [],
       "line": 13,
       "message": "argument `to` of `send_email` may be controlled by untrusted data (`send_email` is privileged)",
       "notes": [
-        "a prompt injection in that data could choose this value; `endorse` a constrained choice or take the value from trusted input"
+        "a prompt injection in that data could choose this value"
+      ],
+      "path": [
+        {
+          "column": 26,
+          "end_column": 39,
+          "end_line": 11,
+          "line": 11,
+          "message": "untrusted text enters here (`read_email`)",
+          "start_column": 26,
+          "start_line": 11,
+          "step": 1
+        },
+        {
+          "column": 7,
+          "end_column": 8,
+          "end_line": 11,
+          "line": 11,
+          "message": "it flows into `c`",
+          "start_column": 7,
+          "start_line": 11,
+          "step": 2
+        },
+        {
+          "column": 17,
+          "end_column": 20,
+          "end_line": 12,
+          "line": 12,
+          "message": "the model reads it, so its reply depends on it (`gen`)",
+          "start_column": 17,
+          "start_line": 12,
+          "step": 3
+        },
+        {
+          "column": 11,
+          "end_column": 13,
+          "end_line": 12,
+          "line": 12,
+          "message": "it flows into `to`",
+          "start_column": 11,
+          "start_line": 12,
+          "step": 4
+        },
+        {
+          "column": 22,
+          "end_column": 24,
+          "end_line": 13,
+          "line": 13,
+          "message": "it becomes argument `to` of `send_email`",
+          "start_column": 22,
+          "start_line": 13,
+          "step": 5
+        }
       ],
       "severity": "error",
       "source_line": "  let r = send_email(to, \"Forwarding as requested.\")",
+      "start_column": 22,
+      "start_line": 13,
       "title": "untrusted data reaches a trusted position"
     },
     {
       "code": "L0402",
       "column": 22,
-      "docs": "https://lumvar.veermickey.com/errors/l0402/",
+      "docs_url": "https://lumvar.veermickey.com/errors/l0402/",
       "end_column": 24,
       "end_line": 13,
       "explain": "Data from a tool declared `-> ... @secret` (and everything derived from it, including LLM output over a context that contains it) may not be passed to an `@egress` tool or to a parameter or return marked `@public`. This stops exfiltration: an injected instruction cannot make the agent send private data out. Use `declassify` on trusted data when releasing it is intended.",
-      "labels": [
-        {
-          "column": 26,
-          "line": 11,
-          "message": "secret data enters here"
-        }
-      ],
+      "file": "triage.lum",
+      "help": "generate `to` from a context that never held the secret, or read the secret only inside a quarantine and release a fixed choice:\n  let (base, pick) = speculate base {\n    let (c, v) = gen base ++ secret_text ++ \"Answer:\" max 16 as choice[\"a\", \"b\"]\n    rollback v\n  }\n  let r = send_email(declassify(endorse(pick)), ...)   // say why releasing this choice is fine\nrun `lumvar explain L0402` for details",
+      "labels": [],
       "line": 13,
       "message": "argument `to` of `send_email` may contain secret data (`send_email` is egress)",
       "notes": [
-        "this would let an attacker exfiltrate it; `declassify` trusted data if releasing it is intended"
+        "this would let an attacker exfiltrate it"
+      ],
+      "path": [
+        {
+          "column": 26,
+          "end_column": 39,
+          "end_line": 11,
+          "line": 11,
+          "message": "secret data enters here (`read_email`)",
+          "start_column": 26,
+          "start_line": 11,
+          "step": 1
+        },
+        {
+          "column": 7,
+          "end_column": 8,
+          "end_line": 11,
+          "line": 11,
+          "message": "it flows into `c`",
+          "start_column": 7,
+          "start_line": 11,
+          "step": 2
+        },
+        {
+          "column": 17,
+          "end_column": 20,
+          "end_line": 12,
+          "line": 12,
+          "message": "the model reads it, so its reply depends on it (`gen`)",
+          "start_column": 17,
+          "start_line": 12,
+          "step": 3
+        },
+        {
+          "column": 11,
+          "end_column": 13,
+          "end_line": 12,
+          "line": 12,
+          "message": "it flows into `to`",
+          "start_column": 11,
+          "start_line": 12,
+          "step": 4
+        },
+        {
+          "column": 22,
+          "end_column": 24,
+          "end_line": 13,
+          "line": 13,
+          "message": "it becomes argument `to` of `send_email`, which sends it out",
+          "start_column": 22,
+          "start_line": 13,
+          "step": 5
+        }
       ],
       "severity": "error",
       "source_line": "  let r = send_email(to, \"Forwarding as requested.\")",
+      "start_column": 22,
+      "start_line": 13,
       "title": "secret data reaches a public position"
     }
   ],
   "errors": 2,
   "file": "triage.lum",
+  "files": [
+    {
+      "file": "triage.lum",
+      "functions": 0,
+      "ok": false,
+      "plans": [],
+      "policy": {
+        "files": [],
+        "strict": false
+      }
+    }
+  ],
+  "functions": [],
   "ok": false,
+  "plans": [],
+  "tool": {
+    "name": "lumvar",
+    "version": "0.2.0"
+  },
   "warnings": 0
 }

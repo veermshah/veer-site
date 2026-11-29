@@ -219,7 +219,7 @@ const jsonLd = [
 					<code>AGENTS.md</code> tells your agent to check after every edit. Each diagnostic comes back as JSON with a code, a position, the reason, a fix hint and a link to its docs page, so the agent can repair its own mistakes without you reading compiler output.
 				</p>
 				<p>
-					When the program compiles, the agent runs <code>lumvar audit</code> and confirms every privileged and egress call is safe, then tests on the simulator with <code>lumvar run --stats</code>.
+					When the program compiles, the agent runs <code>lumvar audit</code> and confirms every privileged and egress call is safe, then tests on the simulator with <code>lumvar run --stats --mock-tools</code>, which answers tools with placeholders.
 				</p>
 				<p>
 					The agent is told never to mark attacker-controlled data <code>@trusted</code> to silence an error, and to use the quarantine pattern instead. If it does anyway, <code>lumvar audit</code> shows exactly which source was trusted.

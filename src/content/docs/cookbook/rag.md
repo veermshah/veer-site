@@ -86,7 +86,7 @@ plan for `main`
 ## Simulated run
 
 ```text
-$ lumvar run examples/rag.lum --stats
+$ lumvar run examples/rag.lum --stats --mock-tools
 the bug page bug context fast bug test page memory review draft yes value model context
 summary draft result memory value summary shared fix memory plan plan yes prefix patch bug the yes
 reply the check block fast draft page shared value no bug value fix fix agent prefix block memory agent summary reply
