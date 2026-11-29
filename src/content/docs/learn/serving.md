@@ -3,7 +3,7 @@ title: 3. Serving systems
 description: Paged attention, prefix caching, eviction, disaggregation, and speculative decoding.
 ---
 
-An **inference engine** (vLLM, SGLang, TensorRT-LLM, llama.cpp) turns a model into a service. Its hardest job is managing KV-cache memory for hundreds of concurrent requests. Here are the ideas Veer's planner models.
+An **inference engine** (vLLM, SGLang, TensorRT-LLM, llama.cpp) turns a model into a service. Its hardest job is managing KV-cache memory for hundreds of concurrent requests. Here are the ideas Lumvar's planner models.
 
 ## Paged attention
 
@@ -13,7 +13,7 @@ Early engines reserved one contiguous buffer per request, sized for the maximum 
 
 Blocks can be **shared**: two sequences with a common prefix point to the same physical blocks, with a reference count. If one sequence writes into a shared, partly filled block, the engine copies it first (**copy-on-write**).
 
-**In Veer:** a model's `block:` field is the page size. The planner rounds every segment up to whole pages, and the simulated engine allocates the same way, so the bound it proves is in real page-granular bytes.
+**In Lumvar:** a model's `block:` field is the page size. The planner rounds every segment up to whole pages, and the simulated engine allocates the same way, so the bound it proves is in real page-granular bytes.
 
 ## Prefix caching and RadixAttention
 
@@ -25,7 +25,7 @@ This is automatic and works for any client, but it is a runtime *guess*: the eng
 
 **KVFlow** (NeurIPS 2025) showed that in multi-agent workflows LRU often evicts an agent's cache right before that agent runs again, because the workflow is cyclic and LRU only looks backwards. Their fix builds an *Agent Step Graph* and evicts by **steps-to-execution**: how soon each cache will be used. The catch is that the graph has to be reconstructed at runtime from observed behaviour.
 
-**In Veer:** the program *is* the graph. `veer plan --json` emits the context DAG and, for each shared segment, the steps at which it is used (`reuse_hints`), which is exactly the information a steps-to-execution policy needs.
+**In Lumvar:** the program *is* the graph. `lumvar plan --json` emits the context DAG and, for each shared segment, the steps at which it is used (`reuse_hints`), which is exactly the information a steps-to-execution policy needs.
 
 ## Hierarchical caches and disaggregation
 
@@ -40,9 +40,9 @@ Decode is memory-bound, so the GPU has spare compute. **Speculative decoding** u
 
 The KV cache must support this: draft tokens are appended *tentatively* and removed on rejection. A 2026 paper on **transactional KV caching** separates committed cache from a speculative buffer for exactly this reason.
 
-**In Veer:** `speculate` is that transaction at the program level:
+**In Lumvar:** `speculate` is that transaction at the program level:
 
-```veer
+```lumvar
 let (c, patch) = speculate c {
   let (c, p) = gen c ++ "Patch:" max 64
   if looks_valid(p) { commit (c, p) } else { rollback "no patch" }
@@ -53,11 +53,11 @@ Inside the block you work on a speculative copy that shares all of `c`'s cache. 
 
 ## What engines cannot know
 
-| Question | Engine today | With Veer |
+| Question | Engine today | With Lumvar |
 |---|---|---|
 | Will this prefix be reused? | guess (LRU) | known: the DAG says when |
 | Peak memory of this agent? | discover by running | proven upper bound |
 | Is this edit going to re-prefill 30k tokens? | silent | warning `W0210` with the token count |
-| Did the client leak a context? | timeout / garbage collection | compile error `V0102` |
+| Did the client leak a context? | timeout / garbage collection | compile error `L0102` |
 
 Next: [4. Agents and context editing →](/learn/agents/)

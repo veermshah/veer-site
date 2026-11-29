@@ -1,0 +1,493 @@
+---
+import Site from '../layouts/Site.astro';
+import Pane from '../components/Pane.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import checkJson from '../snippets/out/triage.check.json?raw';
+
+const title = 'Lumvar for coding agents: Claude Code, Codex and Cursor setup';
+const description =
+	'Set up Lumvar for Claude Code, Codex or Cursor with npx lumvar init: AGENTS.md, a one-file language guide and an MCP server, so your agent checks its own code.';
+
+// A real diagnostic from `lumvar check triage.lum --json`, trimmed to the fields an agent reads first.
+const first = JSON.parse(checkJson).diagnostics[0];
+const excerpt = JSON.stringify(
+	{
+		code: first.code,
+		severity: first.severity,
+		line: first.line,
+		column: first.column,
+		title: first.title,
+		message: first.message,
+		notes: first.notes,
+		docs: first.docs,
+	},
+	null,
+	2,
+);
+
+const mcpJson = `{
+  "mcpServers": {
+    "lumvar": { "command": "npx", "args": ["-y", "lumvar", "mcp"] }
+  }
+}`;
+
+const clients = [
+	{ id: 'claude-code', name: 'Claude Code' },
+	{ id: 'codex', name: 'Codex' },
+	{ id: 'cursor', name: 'Cursor' },
+	{ id: 'other', name: 'Other MCP clients' },
+];
+
+const files = [
+	{ name: 'AGENTS.md', what: 'Instructions any coding agent reads first: the check, audit and test loop, and the rules for modeling tools safely.' },
+	{ name: 'CLAUDE.md', what: 'Imports AGENTS.md, so Claude Code picks up the same instructions.' },
+	{ name: 'LUMVAR.md', what: 'The whole language in one compact file, sized to fit in a model’s context window.' },
+	{ name: '.claude/skills/lumvar/SKILL.md', what: 'A Claude Code skill that loads when your agent works on .lum files.' },
+	{ name: '.mcp.json', what: 'Registers the Lumvar MCP server for the project.' },
+	{ name: 'main.lum', what: 'A starter agent that reads a web page and may open a ticket, already proven safe. Only created if you have none.' },
+];
+
+const tools = [
+	{ name: 'lumvar_check', what: 'Type, safety and budget checks. Returns diagnostics with codes, positions, notes and fix hints.' },
+	{ name: 'lumvar_audit', what: 'The security certificate: which untrusted or secret data reaches which privileged or egress tool.' },
+	{ name: 'lumvar_plan', what: 'Proven peak KV memory, prefill and decode tokens, sharing and splice costs.' },
+	{ name: 'lumvar_run', what: 'Runs the program on the deterministic simulator. No GPU or API key.' },
+	{ name: 'lumvar_explain', what: 'Explains a diagnostic code, with an example.' },
+	{ name: 'lumvar_guide', what: 'Returns the compact language guide.' },
+];
+
+const prompts = [
+	'Build an email triage agent in Lumvar. Read AGENTS.md first.',
+	'Build a Lumvar agent that reads new GitHub issues and labels them. It may only post comments from a fixed set of templates. Make lumvar audit pass.',
+	'Write a Lumvar research agent that fetches web pages and returns a summary to me. Page text must never reach any other tool. Read AGENTS.md first.',
+	'Port agent.py to Lumvar. Mark send_email as @privileged @egress, keep the KV budget under 2GiB, and fix every lumvar check error.',
+];
+
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'HowTo',
+		name: 'Set up Lumvar for a coding agent',
+		description,
+		step: [
+			{ '@type': 'HowToStep', name: 'Set up the project', text: 'Run npx lumvar init in your project.' },
+			{ '@type': 'HowToStep', name: 'Connect the MCP server', text: 'Register the Lumvar MCP server with your coding agent, for example: claude mcp add lumvar -- npx -y lumvar mcp' },
+			{ '@type': 'HowToStep', name: 'Give your agent a task', text: 'Ask your agent to build an agent in Lumvar and to read AGENTS.md first.' },
+		],
+	},
+];
+---
+
+<Site
+	title={title}
+	description={description}
+	path="/agents/"
+	jsonLd={jsonLd}
+	breadcrumbs={[
+		{ name: 'Lumvar', path: '/' },
+		{ name: 'Get started with your agent', path: '/agents/' },
+	]}
+>
+	<header class="page-head">
+		<div class="wrap">
+			<h1>Get started with your agent</h1>
+			<p class="lede">
+				Lumvar is built to be written by coding agents. Run one command, describe the agent you want, and your coding agent writes the program, checks it and fixes it until the compiler and the security audit pass.
+			</p>
+		</div>
+	</header>
+
+	<section class="section step" aria-labelledby="setup">
+		<div class="wrap two">
+			<div class="prose">
+				<h2 id="setup"><span class="num" aria-hidden="true">1</span>Set up the project</h2>
+				<p>Run this in the folder where your agent will work. Nothing to install first: npx fetches the compiler.</p>
+				<CopyCommand cmd="npx lumvar init" label="the npx init command" size="large" />
+				<p class="muted">
+					With Python tooling, <code>uvx lumvar init</code> does the same. Already installed? Run <code>lumvar init</code>.
+				</p>
+			</div>
+			<div>
+				<h3 class="list-title">What it adds</h3>
+				<dl class="files">
+					{
+						files.map((f) => (
+							<div>
+								<dt>
+									<code translate="no">{f.name}</code>
+								</dt>
+								<dd>{f.what}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+		</div>
+	</section>
+
+	<section class="section step" id="mcp" aria-labelledby="connect">
+		<div class="wrap">
+			<div class="prose">
+				<h2 id="connect"><span class="num" aria-hidden="true">2</span>Connect the MCP server</h2>
+				<p>
+					The MCP server gives your agent the compiler as tools. <code>lumvar init</code> already writes <code>.mcp.json</code>, which Claude Code reads for the project. For other agents, or to add it everywhere, pick yours:
+				</p>
+			</div>
+
+			<div class="tabs" data-tabs>
+				<div class="tablist" role="tablist" aria-label="Coding agent" hidden data-tablist>
+					{
+						clients.map((c, i) => (
+							<button
+								type="button"
+								role="tab"
+								id={`tab-${c.id}`}
+								aria-controls={c.id}
+								aria-selected={i === 0 ? 'true' : 'false'}
+								tabindex={i === 0 ? 0 : -1}
+							>
+								{c.name}
+							</button>
+						))
+					}
+				</div>
+
+				<section class="panel" id="claude-code" role="tabpanel" aria-labelledby="tab-claude-code">
+					<h3>Claude Code</h3>
+					<p>Add the server for your user, so it works in every project:</p>
+					<CopyCommand cmd="claude mcp add lumvar -- npx -y lumvar mcp" label="the Claude Code command" />
+					<p class="muted">
+						The skill in <code>.claude/skills/lumvar/</code> loads when Claude works on <code>.lum</code> files, and <code>CLAUDE.md</code> points it at the instructions.
+					</p>
+				</section>
+
+				<section class="panel" id="codex" role="tabpanel" aria-labelledby="tab-codex">
+					<h3>Codex</h3>
+					<p>Register the server with the Codex CLI. Codex reads <code>AGENTS.md</code> on its own.</p>
+					<CopyCommand cmd="codex mcp add lumvar -- npx -y lumvar mcp" label="the Codex command" />
+				</section>
+
+				<section class="panel" id="cursor" role="tabpanel" aria-labelledby="tab-cursor">
+					<h3>Cursor</h3>
+					<p>Save this as <code>.cursor/mcp.json</code> in your project, then enable the server in Cursor’s MCP settings.</p>
+					<Pane title=".cursor/mcp.json" output={mcpJson} />
+					<p class="copy-row">
+						<button type="button" class="button" data-copy={mcpJson} aria-label="Copy the Cursor MCP configuration">Copy</button>
+						<span class="sr-only" aria-live="polite" data-copy-status></span>
+					</p>
+				</section>
+
+				<section class="panel" id="other" role="tabpanel" aria-labelledby="tab-other">
+					<h3>Other MCP clients</h3>
+					<p>
+						Any client that speaks MCP over stdio can run the server. The command is <code>npx -y lumvar mcp</code> (or <code>lumvar mcp</code> once installed). Most clients take the same JSON:
+					</p>
+					<Pane title="mcp.json" output={mcpJson} />
+					<p class="copy-row">
+						<button type="button" class="button" data-copy={mcpJson} aria-label="Copy the MCP configuration">Copy</button>
+						<span class="sr-only" aria-live="polite" data-copy-status></span>
+					</p>
+					<p class="muted">No MCP support? The CLI is enough: point your agent at <code>AGENTS.md</code> and it runs <code>lumvar check --json</code> itself.</p>
+				</section>
+			</div>
+		</div>
+	</section>
+
+	<section class="section step" aria-labelledby="prompt">
+		<div class="wrap">
+			<div class="prose">
+				<h2 id="prompt"><span class="num" aria-hidden="true">3</span>Give your agent a task</h2>
+				<p>Say what the agent should do, which tools it may touch, and that the audit must pass. Some prompts to start from:</p>
+			</div>
+			<ul class="prompts">
+				{
+					prompts.map((p, i) => (
+						<li>
+							<CopyCommand cmd={p} label={`example prompt ${i + 1}`} />
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	<section class="section loop" aria-labelledby="loop">
+		<div class="wrap two">
+			<div class="prose">
+				<h2 id="loop">The check and fix loop</h2>
+				<p>
+					<code>AGENTS.md</code> tells your agent to check after every edit. Each diagnostic comes back as JSON with a code, a position, the reason, a fix hint and a link to its docs page, so the agent can repair its own mistakes without you reading compiler output.
+				</p>
+				<p>
+					When the program compiles, the agent runs <code>lumvar audit</code> and confirms every privileged and egress call is safe, then tests on the simulator with <code>lumvar run --stats</code>.
+				</p>
+				<p>
+					The agent is told never to mark attacker-controlled data <code>@trusted</code> to silence an error, and to use the quarantine pattern instead. If it does anyway, <code>lumvar audit</code> shows exactly which source was trusted.
+				</p>
+			</div>
+			<Pane title="$ lumvar check triage.lum --json" note="excerpt" output={excerpt} />
+		</div>
+		<div class="wrap">
+			<h3 class="list-title tools-title">MCP tools</h3>
+			<div class="table-scroll" role="region" aria-label="Lumvar MCP tools" tabindex="0">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">Tool</th>
+							<th scope="col">What it does</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							tools.map((t) => (
+								<tr>
+									<th scope="row">
+										<code translate="no">{t.name}</code>
+									</th>
+									<td>{t.what}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="ci">
+		<div class="wrap two">
+			<div class="prose">
+				<h2 id="ci">Make the audit a CI gate</h2>
+				<p>
+					<code>lumvar audit --json</code> prints the same certificate as JSON and exits with code 1 if any untrusted data can steer a privileged tool or any secret data can reach an egress tool. Add it next to your tests and an unsafe change cannot merge.
+				</p>
+			</div>
+			<div class="stack">
+				<CopyCommand cmd="npx -y lumvar audit agent.lum --json" label="the CI audit command" />
+				<p class="muted">Pin a version in CI, for example <code>npx -y lumvar@0.3 audit …</code>, so upgrades are deliberate.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="section install" aria-labelledby="install">
+		<div class="wrap two">
+			<div class="prose">
+				<h2 id="install">Install the CLI</h2>
+				<p>The agent setup works through npx or uvx without installing. To put <code>lumvar</code> on your PATH:</p>
+				<p>
+					Reading material for agents: the <a href="/agent-guide.md">language guide as Markdown</a> and <a href="/llms.txt">llms.txt</a>.
+				</p>
+			</div>
+			<div class="stack">
+				<CopyCommand cmd="npm i -g lumvar" label="the npm install command" />
+				<CopyCommand cmd="pip install lumvar" label="the pip install command" />
+				<CopyCommand cmd="uv tool install lumvar" label="the uv install command" />
+				<p class="muted">
+					Or use the shell and PowerShell installers on the <a href="/download/">download page</a>.
+				</p>
+			</div>
+		</div>
+	</section>
+</Site>
+
+<script>
+	// Progressive tabs: without JavaScript every panel is visible.
+	const root = document.querySelector<HTMLElement>('[data-tabs]');
+	const list = root?.querySelector<HTMLElement>('[data-tablist]');
+	if (root && list) {
+		const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+		const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls') ?? ''));
+		const select = (index: number, focus = false, updateHash = false) => {
+			tabs.forEach((tab, i) => {
+				const on = i === index;
+				tab.setAttribute('aria-selected', String(on));
+				tab.tabIndex = on ? 0 : -1;
+				const panel = panels[i];
+				if (panel) panel.hidden = !on;
+			});
+			if (focus) tabs[index].focus();
+			if (updateHash) history.replaceState(null, '', `#${tabs[index].getAttribute('aria-controls')}`);
+		};
+		list.hidden = false;
+		root.classList.add('enhanced');
+		const fromHash = tabs.findIndex((t) => `#${t.getAttribute('aria-controls')}` === location.hash);
+		select(fromHash >= 0 ? fromHash : 0);
+		tabs.forEach((tab, i) => {
+			tab.addEventListener('click', () => select(i, false, true));
+			tab.addEventListener('keydown', (e) => {
+				let next = -1;
+				if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+				if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+				if (e.key === 'Home') next = 0;
+				if (e.key === 'End') next = tabs.length - 1;
+				if (next >= 0) {
+					e.preventDefault();
+					select(next, true, true);
+				}
+			});
+		});
+	}
+</script>
+
+<style>
+	.page-head {
+		padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(1rem, 0.5rem + 2vw, 2rem);
+	}
+	.page-head h1 {
+		max-width: 14ch;
+	}
+	.page-head .lede {
+		margin-top: 1.5rem;
+		max-width: 58ch;
+	}
+	.step {
+		padding-block: clamp(2.5rem, 2rem + 3vw, 5rem);
+		border-top: 1px solid var(--line);
+	}
+	.two {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(2rem, 1rem + 4vw, 5rem);
+		align-items: start;
+	}
+	h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+	}
+	.num {
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: 2.4rem;
+		height: 2.4rem;
+		border-radius: 50%;
+		border: 2px solid var(--lumen);
+		color: var(--lumen);
+		font-size: 1.1rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0;
+	}
+	.list-title {
+		margin-bottom: 1rem;
+	}
+	.files {
+		margin: 0;
+		display: grid;
+		gap: 0;
+		border-top: 1px solid var(--line);
+	}
+	.files div {
+		padding-block: 0.8rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.files dt code {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--vellum);
+		font-weight: 600;
+	}
+	.files dd {
+		margin: 0.25rem 0 0;
+		color: var(--muted);
+		font-size: var(--step--1);
+	}
+
+	.tabs {
+		margin-top: 2rem;
+		max-width: 52rem;
+	}
+	.tablist {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-bottom: 1.25rem;
+	}
+	.tablist[hidden] {
+		display: none;
+	}
+	[role='tab'] {
+		min-height: 44px;
+		padding: 0.5rem 1.1rem;
+		font: inherit;
+		font-weight: 600;
+		color: var(--muted);
+		background: transparent;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		cursor: pointer;
+		transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+	}
+	[role='tab']:hover {
+		color: var(--vellum);
+		border-color: var(--lumen);
+	}
+	[role='tab'][aria-selected='true'] {
+		color: var(--lumen-ink);
+		background: var(--lumen);
+		border-color: var(--lumen);
+	}
+	.panel {
+		display: grid;
+		gap: 1rem;
+		padding: clamp(1.1rem, 1rem + 1vw, 1.75rem);
+		background: var(--raised);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+	}
+	.tabs:not(.enhanced) .panel + .panel {
+		margin-top: 1rem;
+	}
+	.panel[hidden] {
+		display: none;
+	}
+	.panel p {
+		color: var(--muted);
+	}
+	.panel p:first-of-type {
+		color: inherit;
+	}
+	.copy-row {
+		margin-top: -0.25rem;
+	}
+
+	.prompts {
+		list-style: none;
+		margin: 2rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 0.75rem;
+		max-width: 60rem;
+	}
+	.prompts :global(.cmd code) {
+		white-space: normal;
+		font-family: var(--font-text);
+		font-size: var(--step-0);
+		overflow-wrap: anywhere;
+	}
+
+	.loop {
+		background: var(--sunk);
+		border-block: 1px solid var(--line);
+	}
+	.loop .prose p {
+		color: var(--muted);
+	}
+	.tools-title {
+		margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+	}
+	.stack {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.install .prose p {
+		color: var(--muted);
+	}
+
+	@media (max-width: 56rem) {
+		.two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

@@ -3,23 +3,50 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import veerGrammar from './veer.tmLanguage.json' with { type: 'json' };
+import lumvarGrammar from './lumvar.tmLanguage.json' with { type: 'json' };
+
+const SITE = process.env.SITE_URL || 'https://lumvar.veermickey.com';
 
 export default defineConfig({
 	markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
-	site: process.env.SITE_URL || 'https://veer-lang.vercel.app',
+	site: SITE,
 	integrations: [
 		starlight({
-			title: 'Veer',
-			description: 'A language where LLM contexts are typed, linear values and the compiler proves KV-cache memory, cost, and numeric accuracy.',
-			logo: { src: './src/assets/logo.svg', replacesTitle: false },
+			title: 'Lumvar',
+			description:
+				'Lumvar is a programming language for LLM agents. The compiler rejects prompt-injection flows and proves KV-cache memory, token cost and numeric accuracy before anything runs.',
+			logo: { src: './src/assets/logo.svg', alt: '', replacesTitle: false },
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/veermshah/veer-site' }],
 			editLink: { baseUrl: 'https://github.com/veermshah/veer-site/edit/main/' },
-			customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
-			expressiveCode: { shiki: { langs: [veerGrammar] } },
+			customCss: [
+				'@fontsource-variable/bricolage-grotesque/opsz.css',
+				'@fontsource-variable/jetbrains-mono/wght.css',
+				'katex/dist/katex.min.css',
+				'./src/styles/custom.css',
+			],
+			head: [
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+				{ tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#17132e', media: '(prefers-color-scheme: dark)' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#f6f4fc', media: '(prefers-color-scheme: light)' } },
+				{ tag: 'meta', attrs: { property: 'og:image', content: new URL('/og.png', SITE).href } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:alt',
+						content: 'Lumvar: a programming language for AI agents that rejects prompt-injection flows at compile time.',
+					},
+				},
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: new URL('/og.png', SITE).href } },
+			],
+			expressiveCode: { shiki: { langs: [lumvarGrammar] } },
 			lastUpdated: true,
 			sidebar: [
+				{ label: 'Get started with your agent', link: '/agents/' },
+				{ label: 'Why Lumvar', link: '/why/' },
 				{ label: 'Download', link: '/download/' },
 				{ label: 'Playground', link: '/playground/' },
 				{
@@ -27,7 +54,6 @@ export default defineConfig({
 					items: [
 						{ label: 'Installation', slug: 'start/installation' },
 						{ label: 'Quickstart', slug: 'start/quickstart' },
-						{ label: 'Why Veer?', slug: 'start/why-veer' },
 					],
 				},
 				{

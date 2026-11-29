@@ -1,0 +1,54 @@
+{
+  "diagnostics": [
+    {
+      "code": "L0400",
+      "column": 22,
+      "docs": "https://lumvar.veermickey.com/errors/l0400/",
+      "end_column": 24,
+      "end_line": 13,
+      "explain": "Lumvar tracks where every value came from. Tool results are untrusted by default (they may contain text an attacker wrote, such as a web page or an email), and anything computed from untrusted data is untrusted too: a `gen` over a context that holds untrusted text, a string built from it, a branch taken because of it. A parameter of a `@privileged` tool, a parameter or return type marked `@trusted`, or a `let` annotated `@trusted` may only receive trusted data. This is what stops a prompt injection from choosing, say, the recipient of an email. Constrain the value to a fixed set of options and `endorse` it, or restructure the program so the trusted value comes from the user or the program itself.",
+      "labels": [
+        {
+          "column": 26,
+          "line": 11,
+          "message": "untrusted data enters here"
+        }
+      ],
+      "line": 13,
+      "message": "argument `to` of `send_email` may be controlled by untrusted data (`send_email` is privileged)",
+      "notes": [
+        "a prompt injection in that data could choose this value; `endorse` a constrained choice or take the value from trusted input"
+      ],
+      "severity": "error",
+      "source_line": "  let r = send_email(to, \"Forwarding as requested.\")",
+      "title": "untrusted data reaches a trusted position"
+    },
+    {
+      "code": "L0402",
+      "column": 22,
+      "docs": "https://lumvar.veermickey.com/errors/l0402/",
+      "end_column": 24,
+      "end_line": 13,
+      "explain": "Data from a tool declared `-> ... @secret` (and everything derived from it, including LLM output over a context that contains it) may not be passed to an `@egress` tool or to a parameter or return marked `@public`. This stops exfiltration: an injected instruction cannot make the agent send private data out. Use `declassify` on trusted data when releasing it is intended.",
+      "labels": [
+        {
+          "column": 26,
+          "line": 11,
+          "message": "secret data enters here"
+        }
+      ],
+      "line": 13,
+      "message": "argument `to` of `send_email` may contain secret data (`send_email` is egress)",
+      "notes": [
+        "this would let an attacker exfiltrate it; `declassify` trusted data if releasing it is intended"
+      ],
+      "severity": "error",
+      "source_line": "  let r = send_email(to, \"Forwarding as requested.\")",
+      "title": "secret data reaches a public position"
+    }
+  ],
+  "errors": 2,
+  "file": "triage.lum",
+  "ok": false,
+  "warnings": 0
+}

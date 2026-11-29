@@ -5,7 +5,7 @@ description: Typed JSON output with schemas, constrained choices, and stop strin
 
 ## JSON with a schema
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128 }
 
 schema Review {
@@ -27,14 +27,14 @@ fn main() {
 
 - `r` has type `Review`, a typed record. `r.score` is an `int`, and `r.issues` is a list of at most 5 strings.
 - On a real server the schema is sent as a JSON Schema for **constrained decoding** (see [Engines](/reference/engines/)), so the output always parses.
-- If the smallest valid `Review` couldn't fit in `max` tokens, the checker rejects it (`V0116`).
+- If the smallest valid `Review` couldn't fit in `max` tokens, the checker rejects it (`L0116`).
 - `for issue in r.issues` iterates a bounded list. The bound (5) is what lets the planner bound the loop.
 
 ## Choices
 
 For classification, constrain the output to a fixed set:
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128 }
 
 fn main() {
@@ -47,7 +47,7 @@ fn main() {
 
 ## Stop strings
 
-```veer
+```lumvar
 model llama = "meta-llama/Llama-3.1-8B-Instruct" { layers: 32, kv_heads: 8, head_dim: 128 }
 
 fn main() {

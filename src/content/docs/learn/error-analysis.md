@@ -1,6 +1,6 @@
 ---
 title: 6. Error analysis
-description: How rounding errors combine through additions, matrix multiplications, and activations, and how Veer turns that into a type.
+description: How rounding errors combine through additions, matrix multiplications, and activations, and how Lumvar turns that into a type.
 ---
 
 Knowing the error of one rounding is not enough: a model does millions of operations. **Error analysis** tracks how errors combine.
@@ -12,30 +12,30 @@ If the exact value is *x* and we computed *x̂*:
 - absolute error |x̂ − x|
 - relative error |x̂ − x| / |x|
 
-Relative error is natural for one rounding (`u|x|`), but it breaks down when exact values cancel: the relative error of a near-zero result can be enormous even when every step was accurate. So Veer tracks **absolute** error together with a **magnitude bound**.
+Relative error is natural for one rounding (`u|x|`), but it breaks down when exact values cancel: the relative error of a near-zero result can be enormous even when every step was accurate. So Lumvar tracks **absolute** error together with a **magnitude bound**.
 
-## Veer's bound: a pair (m, e)
+## Lumvar's bound: a pair (m, e)
 
 Every tensor type carries two numbers:
 
 - **m**: every exact value satisfies |x| ≤ m
 - **e**: every computed value satisfies |x̂ − x| ≤ e
 
-```veer
+```lumvar
 Tensor<[1, 32], f32, abs<=32, err<=6.3955>
 ```
 
-The summary "relative error" Veer reports is e / m: error relative to the largest value the tensor could hold.
+The summary "relative error" Lumvar reports is e / m: error relative to the largest value the tensor could hold.
 
 ## Propagation rules
 
-Each operation maps input bounds to output bounds. Veer's rules are **rigorous** (no first-order approximations):
+Each operation maps input bounds to output bounds. Lumvar's rules are **rigorous** (no first-order approximations):
 
 **Quantize to a format.** The input can reach m + e, so
 
 $$e' = e + c_f\,(m + e) \;[+\ \text{floor}_f], \qquad m' = m$$
 
-where *c_f* is the format's constant from [chapter 5](/learn/number-formats/). For non-scaled formats Veer also checks m + e ≤ max_f, otherwise you get overflow error `V0302`.
+where *c_f* is the format's constant from [chapter 5](/learn/number-formats/). For non-scaled formats Lumvar also checks m + e ≤ max_f, otherwise you get overflow error `L0302`.
 
 **Addition.** Errors add, plus one f32 rounding:
 
@@ -55,7 +55,7 @@ And m' = K · m_x · m_w.
 
 ## A worked example
 
-From `examples/quant_mlp.veer`: x has |x| ≤ 1, stored as bf16; W has |w| ≤ 0.5, stored as NVFP4; K = 64.
+From `examples/quant_mlp.lum`: x has |x| ≤ 1, stored as bf16; W has |w| ≤ 0.5, stored as NVFP4; K = 64.
 
 1. x in bf16: e_x ≈ 0.0039 × 1
 2. W in NVFP4: e_w ≈ 0.177 × 0.5 = 0.089
@@ -80,10 +80,10 @@ So what is a worst-case bound good for?
 - **It ranks formats correctly.** NVFP4 < MXFP4 holds in the bound and in practice.
 - **It catches structural mistakes.** An FP8 overflow, quantizing an already-quantized tensor, or an accumulation length that blows up γ_K all show up as large bounds.
 
-Veer's bounds are deliberately the conservative, sound kind. Probabilistic bounds are on the [roadmap](/reference/limitations/).
+Lumvar's bounds are deliberately the conservative, sound kind. Probabilistic bounds are on the [roadmap](/reference/limitations/).
 
 ## Soundness is tested, not assumed
 
-`crates/veer-numerics/tests/soundness.rs` generates thousands of random tensors (including wildly varying magnitudes that stress block scales), runs the bit-exact quantization simulators, and asserts measured error ≤ static bound for every format and every operation chain. A test can only catch bounds that are too *small*. A bound that is too *large* is still sound, just loose: an earlier MXFP4 constant of 0.5 was found by re-deriving it by hand, tightened to 0.25, and the same tests then confirmed the tighter constant is still sound.
+`crates/lumvar-numerics/tests/soundness.rs` generates thousands of random tensors (including wildly varying magnitudes that stress block scales), runs the bit-exact quantization simulators, and asserts measured error ≤ static bound for every format and every operation chain. A test can only catch bounds that are too *small*. A bound that is too *large* is still sound, just loose: an earlier MXFP4 constant of 0.5 was found by re-deriving it by hand, tightened to 0.25, and the same tests then confirmed the tighter constant is still sound.
 
 Next: [7. Types, linearity, and static analysis →](/learn/type-systems/)

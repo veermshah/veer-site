@@ -3,11 +3,11 @@ title: 7. Precision types
 description: Tensors whose types carry a number format and a sound error bound, and @accuracy contracts.
 ---
 
-Veer's second layer applies the same idea (make it explicit, then prove it) to numerics. Read [Number formats](/learn/number-formats/) and [Error analysis](/learn/error-analysis/) first if those are new.
+Lumvar's second layer applies the same idea (make it explicit, then prove it) to numerics. Read [Number formats](/learn/number-formats/) and [Error analysis](/learn/error-analysis/) first if those are new.
 
 ## Tensor types
 
-```veer
+```lumvar
 Tensor<[64, 32], f32, abs<=0.5>
 ```
 
@@ -17,7 +17,7 @@ Tensor<[64, 32], f32, abs<=0.5>
 
 ## Operations
 
-```veer
+```lumvar
 fn main() {
   let x = rand_uniform([1, 64], -1.0, 1.0, 7)      // Tensor<[1, 64], f32, abs<=1, err<=0>
   let w = rand_uniform([64, 32], -0.5, 0.5, 42)
@@ -28,9 +28,9 @@ fn main() {
 }
 ```
 
-Shapes are checked (`[1, 64] @ [128, 8]` is `V0300`). Quantizing a tensor whose magnitude bound exceeds a non-scaled format's range (448 for `fp8_e4m3`) is `V0302`.
+Shapes are checked (`[1, 64] @ [128, 8]` is `L0300`). Quantizing a tensor whose magnitude bound exceeds a non-scaled format's range (448 for `fp8_e4m3`) is `L0302`.
 
-`veer types` prints every function's inferred signature, including bounds:
+`lumvar types` prints every function's inferred signature, including bounds:
 
 ```text
 fn mlp_nvfp4(x: Tensor<[1, 64], f32, abs<=1, err<=0>, w: Tensor<[64, 32], f32, abs<=0.5, err<=0>)
@@ -39,7 +39,7 @@ fn mlp_nvfp4(x: Tensor<[1, 64], f32, abs<=1, err<=0>, w: Tensor<[64, 32], f32, a
 
 ## Accuracy contracts
 
-```veer
+```lumvar
 @accuracy(rel <= 0.25)
 fn mlp_nvfp4(x: Tensor<[1, 64], f32, abs<=1.0>, w: Tensor<[64, 32], f32, abs<=0.5>) -> Tensor<[1, 32], f32> {
   return (quant(x, bf16) @ quant(w, nvfp4)) |> silu
@@ -47,7 +47,7 @@ fn mlp_nvfp4(x: Tensor<[1, 64], f32, abs<=1.0>, w: Tensor<[64, 32], f32, abs<=0.
 
 @accuracy(rel <= 0.25)
 fn mlp_mxfp4(x: Tensor<[1, 64], f32, abs<=1.0>, w: Tensor<[64, 32], f32, abs<=0.5>) -> Tensor<[1, 32], f32> {
-  return (quant(x, bf16) @ quant(w, mxfp4)) |> silu   // error[V0301]: bound 0.2804 > 0.25
+  return (quant(x, bf16) @ quant(w, mxfp4)) |> silu   // error[L0301]: bound 0.2804 > 0.25
 }
 ```
 
@@ -55,7 +55,7 @@ fn mlp_mxfp4(x: Tensor<[1, 64], f32, abs<=1.0>, w: Tensor<[64, 32], f32, abs<=0.
 
 ## Running it
 
-`veer run examples/quant_mlp.veer` simulates each format bit-exactly and prints the measured error next to the static bound:
+`lumvar run examples/quant_mlp.lum` simulates each format bit-exactly and prints the measured error next to the static bound:
 
 ```text
 report `a`: shape [1, 32] fmt f32 | max|x| 2.018 (static ≤ 32) | error 0.2624 (static ≤ 6.3955) ✓ within bound

@@ -1,20 +1,20 @@
 ---
-import hello from '../examples/hello.veer?raw';
-import review from '../examples/review.veer?raw';
-import tot from '../examples/tree_of_thought.veer?raw';
-import agent from '../examples/agent_edit_history.veer?raw';
-import rag from '../examples/rag.veer?raw';
-import quant from '../examples/quant_mlp.veer?raw';
-import inbox from '../examples/inbox_agent.veer?raw';
+import hello from '../examples/hello.lum?raw';
+import review from '../examples/review.lum?raw';
+import tot from '../examples/tree_of_thought.lum?raw';
+import agent from '../examples/agent_edit_history.lum?raw';
+import rag from '../examples/rag.lum?raw';
+import quant from '../examples/quant_mlp.lum?raw';
+import inbox from '../examples/inbox_agent.lum?raw';
 
 const examples = {
-	'hello.veer': hello,
-	'review.veer': review,
-	'tree_of_thought.veer': tot,
-	'agent_edit_history.veer': agent,
-	'rag.veer': rag,
-	'quant_mlp.veer': quant,
-	'inbox_agent.veer': inbox,
+	'hello.lum': hello,
+	'review.lum': review,
+	'tree_of_thought.lum': tot,
+	'agent_edit_history.lum': agent,
+	'rag.lum': rag,
+	'quant_mlp.lum': quant,
+	'inbox_agent.lum': inbox,
 };
 ---
 
@@ -34,7 +34,7 @@ const examples = {
 			<button id="pg-share" type="button" class="ghost">Copy link</button>
 		</div>
 	</div>
-	<textarea id="pg-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Veer source code"></textarea>
+	<textarea id="pg-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Lumvar source code"></textarea>
 	<div class="out-head"><span id="pg-status">Loading compiler…</span></div>
 	<pre id="pg-out" aria-live="polite"></pre>
 </div>
@@ -58,9 +58,9 @@ const examples = {
 	const toHash = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 	let saved = null;
-	try { saved = localStorage.getItem('veer-playground'); } catch (_) {}
-	code.value = fromHash() ?? saved ?? examples['review.veer'];
-	select.value = Object.keys(examples).find((k) => examples[k] === code.value) ?? 'review.veer';
+	try { saved = localStorage.getItem('lumvar-playground'); } catch (_) {}
+	code.value = fromHash() ?? saved ?? examples['review.lum'];
+	select.value = Object.keys(examples).find((k) => examples[k] === code.value) ?? 'review.lum';
 
 	select.addEventListener('change', () => {
 		code.value = examples[select.value];
@@ -68,7 +68,7 @@ const examples = {
 		history.replaceState(null, '', location.pathname);
 	});
 	code.addEventListener('input', () => {
-		try { localStorage.setItem('veer-playground', code.value); } catch (_) {}
+		try { localStorage.setItem('lumvar-playground', code.value); } catch (_) {}
 	});
 	code.addEventListener('keydown', (e) => {
 		if (e.key === 'Tab') {
@@ -81,19 +81,19 @@ const examples = {
 		}
 	});
 
-	let veer = null;
+	let lumvar = null;
 	const go = (cmd) => {
-		if (!veer) return;
+		if (!lumvar) return;
 		const t0 = performance.now();
 		let res;
 		try {
-			res = JSON.parse(veer[cmd](code.value));
+			res = JSON.parse(lumvar[cmd](code.value));
 		} catch (err) {
 			res = { ok: false, output: String(err) };
 		}
 		out.textContent = res.output || '(no output)';
 		out.dataset.ok = res.ok ? 'yes' : 'no';
-		status.textContent = `veer ${cmd}: ${res.ok ? 'ok' : 'failed'} · ${(performance.now() - t0).toFixed(0)} ms, in your browser`;
+		status.textContent = `lumvar ${cmd}: ${res.ok ? 'ok' : 'failed'} · ${(performance.now() - t0).toFixed(0)} ms, in your browser`;
 	};
 
 	document.querySelectorAll('.pg [data-cmd]').forEach((b) => b.addEventListener('click', () => go(b.dataset.cmd)));
@@ -111,10 +111,10 @@ const examples = {
 
 	(async () => {
 		try {
-			const url = '/playground/veer_wasm.js';
+			const url = '/playground/lumvar_wasm.js';
 			const mod = await import(/* @vite-ignore */ url);
 			await mod.default();
-			veer = mod;
+			lumvar = mod;
 			status.textContent = 'Compiler loaded (WebAssembly). Press Run or ⌘/Ctrl+Enter.';
 		} catch (err) {
 			status.textContent = 'Could not load the compiler: ' + err;

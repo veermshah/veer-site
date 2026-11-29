@@ -1,9 +1,9 @@
 ---
 title: Research and motivation
-description: The papers behind Veer's design, what each one leaves open, and how Veer addresses it.
+description: The papers behind Lumvar's design, what each one leaves open, and how Lumvar addresses it.
 ---
 
-Veer was designed by surveying current inference-systems and quantization research (through late 2026) and looking for a gap that a **programming language**, rather than another runtime heuristic, could close.
+Lumvar was designed by surveying current inference-systems and quantization research (through late 2026) and looking for a gap that a **programming language**, rather than another runtime heuristic, could close.
 
 ## The survey
 
@@ -33,7 +33,7 @@ Non-clairvoyant KV scheduling ([arXiv 2601.22996](https://arxiv.org/abs/2601.229
 
 ### Kernel DSLs are a different layer
 
-**TileLang** ([arXiv 2504.17577](https://arxiv.org/abs/2504.17577)), Triton, ThunderKittens and Mojo make *kernels* easier to write. They work below the level where KV-cache lifetimes, sharing, and agent control flow live, so they are complementary to Veer, not alternatives.
+**TileLang** ([arXiv 2504.17577](https://arxiv.org/abs/2504.17577)), Triton, ThunderKittens and Mojo make *kernels* easier to write. They work below the level where KV-cache lifetimes, sharing, and agent control flow live, so they are complementary to Lumvar, not alternatives.
 
 ### Quantization error is analyzed but not typed
 
@@ -44,12 +44,12 @@ MXFP4/NVFP4 analyses (for example, *Transforms for LLM Quantization*, [arXiv 260
 
 > **No language treats an LLM context, meaning its KV cache, as a typed resource whose sharing, editing, speculation, and lifetime are checked at compile time, and no compiler proves a program's KV memory and prefill cost before it runs. Separately, no type system carries number formats and sound error bounds.**
 
-## How Veer answers each paper
+## How Lumvar answers each paper
 
-| Finding | Veer |
+| Finding | Lumvar |
 |---|---|
 | Reuse discovered at runtime (SGLang) | `fork` makes sharing explicit; the planner *proves* it and reports savings |
-| LRU evicts just before reuse (KVFlow) | the context DAG and `reuse_hints` are emitted statically (`veer plan --json`) |
+| LRU evicts just before reuse (KVFlow) | the context DAG and `reuse_hints` are emitted statically (`lumvar plan --json`) |
 | KV as a first-class object (AAFLOW+) | `Ctx<M>` is a linear type: no leaks, no use-after-free, precise aliasing |
 | Agents edit caches (Leyline) | typed spans `#[l]` + `splice`, with must/may checking and compile-time re-prefill cost (`W0210`) |
 | Transactional KV for speculation | `speculate { commit / rollback }` with automatic release and both outcomes planned |
@@ -61,7 +61,7 @@ MXFP4/NVFP4 analyses (for example, *Transforms for LLM Quantization*, [arXiv 260
 Prompt injection is first on OWASP's LLM Top 10, and model-level defenses keep failing under adaptive attack: *The Attacker Moves Second* (Nasr, Carlini, Tramèr et al., [arXiv 2510.09023](https://arxiv.org/abs/2510.09023)) bypasses 12 recent defenses, most at over 90% attack success. The working system-level defenses enforce information flow **at run time**: **CaMeL** (Debenedetti et al., *Defeating Prompt Injections by Design*, [arXiv 2503.18813](https://arxiv.org/abs/2503.18813)) tracks capabilities in an interpreter and solves 77% of AgentDojo tasks with provable security versus 84% undefended; **Fides** (Costa et al., *Securing AI Agents with Information-Flow Control*, [arXiv 2505.23643](https://arxiv.org/abs/2505.23643)) labels data for confidentiality and integrity in the planner. Static approaches exist (Odersky et al., *Tracking Capabilities for Safer Agents*, [arXiv 2603.00991](https://arxiv.org/abs/2603.00991); *Language-Based Agent Control*, [arXiv 2605.12863](https://arxiv.org/abs/2605.12863); ETAS, [arXiv 2607.17780](https://arxiv.org/abs/2607.17780)), but none of them types the KV cache.
 *What it leaves open:* checking, before anything runs, that untrusted text can't steer an agent's actions, including through context edits and speculation.
 
-Veer's [information-flow checker](/reference/information-flow/) labels values and KV segments. A `splice` keeps the taint of KV that attended to the removed span, `speculate { ... rollback }` is a static quarantine, and `endorse` admits a constrained `choice` under a bit budget. A noninterference property test runs every accepted random program with varied untrusted and secret tool outputs and checks that privileged and egress calls never change.
+Lumvar's [information-flow checker](/reference/information-flow/) labels values and KV segments. A `splice` keeps the taint of KV that attended to the removed span, `speculate { ... rollback }` is a static quarantine, and `endorse` admits a constrained `choice` under a bit budget. A noninterference property test runs every accepted random program with varied untrusted and secret tool outputs and checks that privileged and egress calls never change.
 
 ## Validating the claims
 

@@ -1,0 +1,7 @@
+
+── engine: sim ──
+  peak KV                3.06 MiB   planned ≤ 30.19 MiB      ✓
+  prefill tokens              175   planned ≤ 4167           ✓
+  decode tokens                22   planned ≤ 32             ✓
+  reused tokens               195
+  gen calls                     4

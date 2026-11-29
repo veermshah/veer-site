@@ -1,6 +1,6 @@
 ---
 title: Limitations and roadmap
-description: What Veer does not do yet, stated plainly.
+description: What Lumvar does not do yet, stated plainly.
 ---
 
 ## Current limitations

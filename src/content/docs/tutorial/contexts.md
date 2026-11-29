@@ -3,11 +3,11 @@ title: 1. Contexts
 description: Models, contexts, appending, generating, and the linearity rule.
 ---
 
-A **context** is Veer's central value: a handle to a token sequence and its KV cache on one model. This chapter covers the five things you do with one.
+A **context** is Lumvar's central value: a handle to a token sequence and its KV cache on one model. This chapter covers the five things you do with one.
 
 ## Declare a model
 
-```veer
+```lumvar
 model qwen = "Qwen/Qwen2.5-7B-Instruct" { layers: 28, kv_heads: 4, head_dim: 128, kv: bf16 }
 ```
 
@@ -18,11 +18,11 @@ The string is the model id sent to the server. The fields describe the KV cache 
 | `layers`, `kv_heads`, `head_dim` | cache geometry | required |
 | `kv` | storage format of the cache (`bf16`, `fp8_e4m3`, `nvfp4`, ...) | `bf16` |
 | `block` | page size in tokens | `16` |
-| `max_ctx` | the model's context window. The planner rejects longer contexts (`V0202`) | unchecked |
+| `max_ctx` | the model's context window. The planner rejects longer contexts (`L0202`) | unchecked |
 
 ## Open, append, generate, drop
 
-```veer
+```lumvar
 model qwen = "Qwen/Qwen2.5-7B-Instruct" { layers: 28, kv_heads: 4, head_dim: 128 }
 
 fn main() {
@@ -42,22 +42,22 @@ fn main() {
 
 Every operation on a context **consumes** it and returns a new one. The old name can't be used again:
 
-```veer
+```lumvar
 model m = "x" { layers: 1, kv_heads: 1, head_dim: 8 }
 fn main() {
   let c = open m
   let d = c ++ "hello"
-  let e = c ++ "again"   // error[V0101]: use of moved context `c`
+  let e = c ++ "again"   // error[L0101]: use of moved context `c`
   drop d, e
 }
 ```
 
-That's why Veer code re-binds the same name over and over (`let c = c ++ ...`). Each `c` is a new handle, and the old one is gone.
+That's why Lumvar code re-binds the same name over and over (`let c = c ++ ...`). Each `c` is a new handle, and the old one is gone.
 
 And every context must be consumed exactly once. When you're done, `drop` it:
 
 ```text
-error[V0102]: context `c` is never consumed
+error[L0102]: context `c` is never consumed
    = note: drop it with `drop`, return it, or pass it on: leaked contexts would hold KV memory forever
 ```
 
@@ -72,6 +72,6 @@ Every string type carries an upper bound on its token count:
 - `a + b` has the sum of the bounds
 - a parameter `doc: str<=4096` is declared
 
-Only bounded strings can be appended to a context (`V0117`). That's what makes memory bounds possible.
+Only bounded strings can be appended to a context (`L0117`). That's what makes memory bounds possible.
 
 Next: [2. Forking and sharing →](/tutorial/fork/)

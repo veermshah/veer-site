@@ -1,15 +1,15 @@
 ---
 title: "Many questions over one document"
-description: "Veer cookbook: many questions over one document."
+description: "Lumvar cookbook: many questions over one document."
 sidebar:
   order: 4
 ---
 
 Retrieval-augmented QA where the retrieved document is prefilled once and each question forks from it inside a helper function that takes and returns the context.
 
-File: `examples/rag.veer` (included in every [release download](/download/))
+File: `examples/rag.lum` (included in every [release download](/download/))
 
-```veer
+```lumvar
 // Many questions over one retrieved document: the document is prefilled once
 // and every question forks from it.
 model mistral = "mistralai/Mistral-7B-Instruct-v0.3" { layers: 32, kv_heads: 8, head_dim: 128, kv: fp8_e4m3 }
@@ -42,7 +42,7 @@ fn main() {
 ## Static plan
 
 ```text
-$ veer plan examples/rag.veer --entry main
+$ lumvar plan examples/rag.lum --entry main
 plan for `main`
   model mistral    kv=fp8_e4m3 · 64.00 KiB/token · page 16 tok
   peak KV memory    217.00 MiB  (budget 768.00 MiB ✓)  at line 11
@@ -86,7 +86,7 @@ plan for `main`
 ## Simulated run
 
 ```text
-$ veer run examples/rag.veer --stats
+$ lumvar run examples/rag.lum --stats
 the bug page bug context fast bug test page memory review draft yes value model context
 summary draft result memory value summary shared fix memory plan plan yes prefix patch bug the yes
 reply the check block fast draft page shared value no bug value fix fix agent prefix block memory agent summary reply

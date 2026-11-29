@@ -1,0 +1,15 @@
+model qwen = "Qwen/Qwen2.5-7B-Instruct" {
+  layers: 28, kv_heads: 4, head_dim: 128, kv: fp8_e4m3
+}
+prefix TRIAGE: qwen = "You triage email for the user."
+
+tool read_email(i: int) -> str<=1024 @secret
+@privileged @egress
+tool send_email(to: str<=64, body: str<=128) -> str<=16
+
+fn main() {
+  let c = open TRIAGE ++ read_email(0)
+  let (c, to) = gen c ++ "Forward this thread to:" max 16
+  let r = send_email(to, "Forwarding as requested.")
+  drop c
+}

@@ -1,13 +1,179 @@
+/* Starlight docs, restyled to match the Lumvar landing pages (src/styles/site.css).
+   Same palette: indigo night, lilac lumen for links and trust, amber for untrusted
+   data, rose for compiler errors. Same type: Bricolage Grotesque and JetBrains Mono. */
+
 :root {
-	--sl-color-accent-low: #23194a;
-	--sl-color-accent: #7c5cff;
-	--sl-color-accent-high: #d4c9ff;
-	--sl-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--sl-font: 'Bricolage Grotesque Variable', 'Bricolage Fallback', ui-sans-serif, system-ui, sans-serif;
+	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+	--sl-color-white: #f4f1ff;
+	--sl-color-gray-1: #e2dcfa;
+	--sl-color-gray-2: #c9c2e6;
+	--sl-color-gray-3: #aaa3ca;
+	--sl-color-gray-4: #6f6799;
+	--sl-color-gray-5: #352d5c;
+	--sl-color-gray-6: #221c40;
+	--sl-color-black: #17132e;
+
+	--sl-color-accent-low: #2e2560;
+	--sl-color-accent: #b9a4ff;
+	--sl-color-accent-high: #d6caff;
+
+	--sl-hue-orange: 37;
+	--sl-hue-red: 346;
+	--sl-hue-purple: 256;
+	--sl-hue-green: 150;
+
+	--sl-color-bg-nav: #17132e;
+	--sl-color-bg-sidebar: #17132e;
+	--sl-color-hairline: #2a2350;
+	--sl-color-hairline-light: #4a4080;
+	--sl-color-bg-inline-code: #221c40;
+
+	--sl-text-h1: clamp(2.2rem, 1.6rem + 2.2vw, 3rem);
+	--sl-line-height: 1.7;
+	--sl-nav-height: 4rem;
 }
+
 :root[data-theme='light'] {
+	--sl-color-white: #1d1838;
+	--sl-color-gray-1: #2c2650;
+	--sl-color-gray-2: #3d3663;
+	--sl-color-gray-3: #5d5680;
+	--sl-color-gray-4: #8a84a8;
+	--sl-color-gray-5: #d9d3ee;
+	--sl-color-gray-6: #ece8f8;
+	--sl-color-gray-7: #f6f4fc;
+	--sl-color-black: #ffffff;
+
 	--sl-color-accent-low: #e6e0ff;
 	--sl-color-accent: #5b3cc4;
-	--sl-color-accent-high: #2b1a6e;
+	--sl-color-accent-high: #3f2595;
+
+	--sl-color-bg-nav: #f6f4fc;
+	--sl-color-bg-sidebar: #f6f4fc;
+	--sl-color-hairline: #e3ddf3;
+	--sl-color-hairline-light: #b9b0d9;
+	--sl-color-bg-inline-code: #ece8f8;
 }
-.hero .tagline { max-width: 42rem; }
-.veer-compare { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+
+/* Same metric-matched fallback as the landing pages, to avoid layout shift. */
+@font-face {
+	font-family: 'Bricolage Fallback';
+	src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+	font-weight: 100 550;
+	size-adjust: 107%;
+	ascent-override: 87%;
+	descent-override: 25%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Bricolage Fallback';
+	src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
+	font-weight: 551 900;
+	size-adjust: 102%;
+	ascent-override: 91%;
+	descent-override: 26%;
+	line-gap-override: 0%;
+}
+
+body {
+	font-optical-sizing: auto;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Header: the same quiet, blurred bar as the landing pages. */
+header.header {
+	background: color-mix(in srgb, var(--sl-color-bg-nav) 88%, transparent);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-bottom-color: var(--sl-color-hairline-light);
+}
+
+.site-title {
+	color: var(--sl-color-white);
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	font-size: 1.3rem;
+}
+
+/* Headings carry the brand's weight and tight tracking. */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+h1#_top {
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+}
+
+.sl-markdown-content p,
+.sl-markdown-content li {
+	text-wrap: pretty;
+}
+
+.sl-markdown-content a {
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
+
+.sl-markdown-content a:hover {
+	text-decoration-thickness: 2px;
+}
+
+.sl-markdown-content :not(pre) > code {
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 5px;
+	padding: 0.05em 0.35em;
+}
+
+/* Sidebar: current page marked with the lumen accent, not a filled block. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+	color: var(--sl-color-white);
+	font-weight: 650;
+	box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+
+.sl-markdown-content table {
+	font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+	outline-color: var(--sl-color-accent);
+}
+
+.lum-compare {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+/* Asides: a full tinted border instead of a left bar. Notes use the brand lumen,
+   cautions the amber used for untrusted data, dangers the rose used for errors. */
+.starlight-aside {
+	border: 1px solid color-mix(in srgb, var(--sl-color-asides-border) 55%, transparent);
+	border-inline-start-width: 1px;
+	border-radius: 10px;
+	padding: 1rem 1.15rem;
+}
+.starlight-aside--note {
+	--sl-color-asides-text-accent: var(--sl-color-accent-high);
+	--sl-color-asides-border: var(--sl-color-accent);
+	background-color: color-mix(in srgb, var(--sl-color-accent) 9%, var(--sl-color-bg));
+}
+.starlight-aside--tip {
+	background-color: color-mix(in srgb, var(--sl-color-purple) 9%, var(--sl-color-bg));
+}
+.starlight-aside--caution {
+	background-color: color-mix(in srgb, var(--sl-color-orange) 9%, var(--sl-color-bg));
+}
+.starlight-aside--danger {
+	background-color: color-mix(in srgb, var(--sl-color-red) 9%, var(--sl-color-bg));
+}

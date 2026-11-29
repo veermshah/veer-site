@@ -1,0 +1,84 @@
+---
+interface Props {
+	cmd: string;
+	/** What the command is, for the copy button's accessible name. */
+	label?: string;
+	size?: 'large' | 'normal';
+}
+const { cmd, label = 'command', size = 'normal' } = Astro.props;
+---
+
+<div class:list={['cmd', size]}>
+	<span class="prompt" aria-hidden="true">$</span>
+	<code translate="no" tabindex="0">{cmd}</code>
+	<button type="button" class="copy" data-copy={cmd} aria-label={`Copy ${label}`}>Copy</button>
+	<span class="sr-only" aria-live="polite" data-copy-status></span>
+</div>
+
+<style>
+	/* A command, not a form field: one dark strip, a prompt, the text, a quiet button. */
+	.cmd {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-width: 0;
+		max-width: 100%;
+		padding: 0.3rem 0.3rem 0.3rem 1rem;
+		background: var(--sunk);
+		border: 1px solid var(--line);
+		border-radius: 12px;
+	}
+	.prompt {
+		color: var(--lumen);
+		font-family: var(--font-code);
+		font-size: 0.85rem;
+		font-weight: 700;
+		user-select: none;
+	}
+	.cmd code {
+		flex: 1;
+		min-width: 0;
+		overflow-x: auto;
+		white-space: nowrap;
+		font-size: 0.86rem;
+		color: var(--vellum);
+		background: none;
+		border: 0;
+		border-radius: 4px;
+		padding: 0.55rem 0;
+		scrollbar-width: thin;
+	}
+	.large code {
+		font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
+		font-weight: 600;
+	}
+	.large .prompt {
+		font-size: 1rem;
+	}
+	.copy {
+		flex: none;
+		min-height: 44px;
+		min-width: 4.75rem;
+		padding: 0.4rem 0.9rem;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--vellum);
+		background: transparent;
+		border: 1px solid var(--line-strong);
+		border-radius: 9px;
+		cursor: pointer;
+		transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+	}
+	.copy:hover {
+		border-color: var(--lumen);
+		background: var(--raised);
+	}
+	.copy:active {
+		background: var(--line);
+	}
+	.copy[data-done] {
+		border-color: var(--ok);
+		color: var(--ok);
+	}
+</style>
