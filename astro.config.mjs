@@ -17,7 +17,7 @@ export default defineConfig({
 				'Lumvar is a programming language for LLM agents. The compiler rejects prompt-injection flows and proves KV-cache memory, token cost and numeric accuracy before anything runs.',
 			logo: { src: './src/assets/logo.svg', alt: '', replacesTitle: false },
 			favicon: '/favicon.svg',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/veermshah/veer-site' }],
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/veermshah/lumvar' }],
 			editLink: { baseUrl: 'https://github.com/veermshah/veer-site/edit/main/' },
 			customCss: [
 				'@fontsource-variable/bricolage-grotesque/opsz.css',

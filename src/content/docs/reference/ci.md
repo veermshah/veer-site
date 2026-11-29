@@ -12,7 +12,7 @@ The commands below use the current binary name, `lumvar`.
 ## The GitHub Action
 
 :::note
-The action installs Lumvar v0.3.0 or later from the release downloads. Until the compiler repository is public, use the commands under [Without the action](#without-the-action).
+The action lives in the open source compiler repository, [veermshah/lumvar](https://github.com/veermshah/lumvar), and installs Lumvar v0.3.0 or later from the release downloads.
 :::
 
 Copy this into `.github/workflows/lumvar.yml` in your repository:
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: veermshah/veer@main          # pin a commit SHA for reproducible builds
+      - uses: veermshah/lumvar@main        # pin a commit SHA for reproducible builds
         with:
           paths: agents                    # files or directories, space separated
           version: latest                  # or a release such as 0.3.0

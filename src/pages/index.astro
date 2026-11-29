@@ -30,6 +30,17 @@ const jsonLd = [
 		downloadUrl: 'https://github.com/veermshah/veer-site/releases/latest',
 		image: new URL('/og.png', site).href,
 		offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+		license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+		isAccessibleForFree: true,
+		sameAs: ['https://github.com/veermshah/lumvar', 'https://www.npmjs.com/package/lumvar', 'https://pypi.org/project/lumvar/'],
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'SoftwareSourceCode',
+		name: 'Lumvar compiler',
+		codeRepository: 'https://github.com/veermshah/lumvar',
+		programmingLanguage: 'Rust',
+		license: 'https://www.gnu.org/licenses/agpl-3.0.html',
 	},
 	{
 		'@context': 'https://schema.org',
