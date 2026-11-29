@@ -69,7 +69,7 @@ fn main() -> ()
 ## Simulated run
 
 ```text
-$ lumvar run examples/quant_mlp.lum --stats
+$ lumvar run examples/quant_mlp.lum --stats --mock-tools
 report `a`: shape [1, 32] fmt f32 | max|x| 2.018 (static ≤ 32) | error 0.2624 (static ≤ 6.3955) ✓ within bound
 report `b`: shape [1, 32] fmt f32 | max|x| 2.018 (static ≤ 32) | error 0.0113 (static ≤ 0.2768) ✓ within bound
 report `c`: shape [1, 32] fmt f32 | max|x| 2.018 (static ≤ 32) | error 0.5459 (static ≤ 8.9721) ✓ within bound

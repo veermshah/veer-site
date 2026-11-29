@@ -83,18 +83,18 @@ plan for `main`
                     seg11 (text, 2048 tok) used at steps [5, 6, 7]
 
 warning[W0210]: splicing `obs` re-prefills up to 67 following tokens
-  --> examples/agent_edit_history.lum:19:9
+   --> examples/agent_edit_history.lum:19:9
    |
 19 |     c = splice c4 at obs with "(observation summarized)"
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ 
-   = note: engines with position-corrected KV editing (Leyline-style) can avoid this; splice near the end to avoid it everywhere
-   = help: run `lumvar explain W0210` for details
+    = note: engines with position-corrected KV editing (Leyline-style) can avoid this; splice near the end to avoid it everywhere
+    = help: run `lumvar explain W0210` for details
 ```
 
 ## Simulated run
 
 ```text
-$ lumvar run examples/agent_edit_history.lum --stats
+$ lumvar run examples/agent_edit_history.lum --stats --mock-tools
 step 0 -> bug memory memory reply context agent memory
 step 1 -> no no no draft page review page yes
 step 2 -> memory prefix check review reply plan summary

@@ -57,7 +57,7 @@ $ lumvar plan examples/review.lum --entry main
 plan for `main`
   model llama      kv=fp8_e4m3 · 64.00 KiB/token · page 16 tok · max_ctx 131,072
   peak KV memory    301.00 MiB  at line 26
-  live at peak      b (4,451 tok, 64 shared), b (372 tok, 64 shared)
+  live at peak      b (372 tok, 64 shared), b (4,451 tok, 64 shared)
   resident prefixes 4.00 MiB
   prefill tokens    ≤ 4,549
   decode tokens     ≤ 448
@@ -90,18 +90,18 @@ plan for `main`
                     seg15 (text, 22 tok) used at steps [8, 9]
 
 warning[W0210]: splicing `doc` re-prefills up to 291 following tokens
-  --> examples/review.lum:26:11
+   --> examples/review.lum:26:11
    |
 26 |   let b = splice b at doc with "<document elided>"
    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ 
-   = note: engines with position-corrected KV editing (Leyline-style) can avoid this; splice near the end to avoid it everywhere
-   = help: run `lumvar explain W0210` for details
+    = note: engines with position-corrected KV editing (Leyline-style) can avoid this; splice near the end to avoid it everywhere
+    = help: run `lumvar explain W0210` for details
 ```
 
 ## Simulated run
 
 ```text
-$ lumvar run examples/review.lum --stats
+$ lumvar run examples/review.lum --stats --mock-tools
 patch prefix model context model fix no bug plan context prefix result yes result no draft model maybe | patch: fast yes result maybe review result bug cache
 
 ── engine: sim ──

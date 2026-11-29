@@ -18,6 +18,9 @@ Lumvar programs are usually written by coding agents. Run `npx lumvar init` in a
 - [The planner](https://lumvar.veermickey.com/reference/planner/): how peak KV memory and token bounds are computed
 - [Syntax](https://lumvar.veermickey.com/reference/syntax/): the language syntax
 - [CLI](https://lumvar.veermickey.com/reference/cli/): the lumvar commands and flags
+- [Security policy](https://lumvar.veermickey.com/reference/policy/): lumvar.policy.toml, owned by a security team, decides which tools are sources and sinks; code can tighten labels but never loosen them
+- [CI gate](https://lumvar.veermickey.com/reference/ci/): SARIF for GitHub code scanning, a hashed audit certificate, failing riskier pull requests, and a GitHub Action
+- [Hosted models](https://lumvar.veermickey.com/reference/providers/): running on Claude, OpenAI, vLLM, SGLang and llama.cpp with retries, prompt caching and token costs
 - [Error index](https://lumvar.veermickey.com/errors/): every diagnostic code with an explanation and example
 - [Limitations and roadmap](https://lumvar.veermickey.com/reference/limitations/): what is not guaranteed yet
 

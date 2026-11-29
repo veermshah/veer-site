@@ -194,7 +194,7 @@ const jsonLd = [
 					<p><a href="/playground/">Open the playground</a></p>
 				</div>
 				<div class="feature-art">
-					<Pane title="$ lumvar run inbox.lum --stats" note="sim engine" output={inboxRun} />
+					<Pane title="$ lumvar run inbox.lum --stats --mock-tools" note="sim engine" output={inboxRun} />
 				</div>
 			</article>
 		</div>
@@ -284,6 +284,54 @@ const jsonLd = [
 				</table>
 			</div>
 			<p class="more"><a href="/why/">The full case for Lumvar</a></p>
+		</div>
+	</section>
+
+	<section class="section prod" aria-labelledby="prod-title">
+		<div class="wrap">
+			<div class="section-head">
+				<h2 id="prod-title">For senior engineers and security teams</h2>
+				<p>
+					The compiler is the core. These are the parts that let a team ship it, review it and run it in production.
+				</p>
+			</div>
+			<dl class="prod-list">
+				<div>
+					<dt>Security owns the policy</dt>
+					<dd>
+						<p>A <code>lumvar.policy.toml</code> next to the agent lists which tools are sources, privileged actions and egress channels. By default, unlisted tools do not compile and entry input is untrusted. Code can tighten the policy but never loosen it, and every audit records the policy’s path and SHA-256.</p>
+						<a href="/reference/policy/">Security policy</a>
+					</dd>
+				</div>
+				<div>
+					<dt>Every error traces the attack</dt>
+					<dd>
+						<p>An information-flow error lists, step by step, where untrusted text enters, how it travels through the context and the model, and the call it reaches. It ends with a suggested rewrite, and the tests compile the rewrites suggested for the most common errors.</p>
+						<a href="/reference/information-flow/#reading-an-error-the-exploit-path">Reading an error</a>
+					</dd>
+				</div>
+				<div>
+					<dt>One step in CI</dt>
+					<dd>
+						<p><code>lumvar audit --format sarif</code> feeds GitHub code scanning. <code>--format json</code> adds a certificate with source hashes, and <code>--baseline</code> with <code>--fail-on-new</code> fails a pull request that makes the agent riskier.</p>
+						<a href="/reference/ci/">CI gate</a>
+					</dd>
+				</div>
+				<div>
+					<dt>Fails closed at runtime</dt>
+					<dd>
+						<p>A tool with no binding, a model answer outside its <code>choice</code>, or an endorsed value outside the set the compiler counted stops the run before the next tool call. Tools get their arguments as JSON on stdin and are killed after a timeout.</p>
+						<a href="/reference/information-flow/#runtime-guarantees">Runtime guarantees</a>
+					</dd>
+				</div>
+				<div>
+					<dt>Runs on your models</dt>
+					<dd>
+						<p>The same checked program runs on Claude, OpenAI-compatible chat APIs, vLLM, SGLang or llama.cpp, with retries, timeouts, prompt caching, and the provider’s token counts shown next to the static plan.</p>
+						<a href="/reference/providers/">Hosted models</a>
+					</dd>
+				</div>
+			</dl>
 		</div>
 	</section>
 
@@ -567,6 +615,28 @@ const jsonLd = [
 		font-weight: 600;
 	}
 
+	.prod-list {
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		column-gap: 2.5rem;
+	}
+	.prod-list > div {
+		border-top: 1px solid var(--line);
+		padding: 1.25rem 0 1.5rem;
+	}
+	.prod-list dt {
+		font-weight: 650;
+		font-size: var(--step-1, 1.2rem);
+		margin-bottom: 0.5rem;
+	}
+	.prod-list dd {
+		margin: 0;
+		max-width: var(--measure);
+	}
+	.prod-list dd p {
+		margin: 0 0 0.6rem;
+	}
 	.status-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
