@@ -1,6 +1,6 @@
 # Lumvar
 
-> Lumvar is a programming language for LLM agents. Its compiler labels every value as trusted or untrusted and public or secret, and rejects any program where untrusted text (web pages, emails, tool output) can reach a privileged tool or secret data can reach an egress tool. It also proves KV-cache memory, prefill and decode token bounds, and quantization error bounds before a program runs. Lumvar is early (v0.x).
+> Lumvar is a programming language for LLM agents. Its compiler labels every value as trusted or untrusted and public or secret, and rejects any program where untrusted text (web pages, emails, tool output) can reach a privileged tool or secret data can reach an egress tool. It also proves KV-cache memory, prefill and decode token bounds, and quantization error bounds before a program runs. Lumvar is early (v0.x). It is open source under the AGPL-3.0 with an exception that leaves programs written in Lumvar, and Lumvar's output, under any license; source at https://github.com/veermshah/lumvar.
 
 Lumvar programs are usually written by coding agents. Run `npx lumvar init` in a project to add AGENTS.md, a one-file language guide, a Claude Code skill and an MCP server entry (`npx -y lumvar mcp`). Check programs with `lumvar check FILE --json`, audit information flow with `lumvar audit FILE --json`, and run them on the deterministic simulator with `lumvar run FILE --stats`.
 
