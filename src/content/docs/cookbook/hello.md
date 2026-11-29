@@ -44,7 +44,7 @@ plan for `main`
 ## Simulated run
 
 ```text
-$ lumvar run examples/hello.lum --stats
+$ lumvar run examples/hello.lum --stats --mock-tools
 fix context
 
 ── engine: sim ──

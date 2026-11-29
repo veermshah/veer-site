@@ -1,4 +1,8 @@
 security audit: inbox.lum
+policy    none (labels come from the program only)
+  tool    read_email       not a sink (default); returns untrusted (default); secret (inline)
+  tool    archive          privileged (inline); returns untrusted (default)
+  tool    flag             privileged (inline); returns untrusted (default)
 
 fn main
   source    line 16   read_email       untrusted, secret

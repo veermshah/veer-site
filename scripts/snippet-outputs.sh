@@ -17,7 +17,7 @@ awk '
 ' out/triage.check.txt > out/triage.check.short.txt
 "$L" check inbox.lum > out/inbox.check.txt 2>&1 || exit 1
 "$L" audit inbox.lum > out/inbox.audit.txt 2>&1 || exit 1
-"$L" run inbox.lum --stats > out/inbox.run.txt 2>&1 || exit 1
+"$L" run inbox.lum --stats --mock-tools > out/inbox.run.txt 2>&1 || exit 1
 "$L" check review.lum > /dev/null 2>&1 || exit 1
 "$L" plan review.lum --entry review 2>&1 | sed '/context DAG/,$d' > out/review.plan.txt
 "$L" check precision.lum > out/precision.check.txt 2>&1

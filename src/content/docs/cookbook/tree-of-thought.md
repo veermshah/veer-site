@@ -89,7 +89,7 @@ plan for `main`
 ## Simulated run
 
 ```text
-$ lumvar run examples/tree_of_thought.lum --stats
+$ lumvar run examples/tree_of_thought.lum --stats --mock-tools
 best thought: tool prefix maybe shared draft tool test context bug tool the check maybe fix yes yes
 
 ── engine: sim ──

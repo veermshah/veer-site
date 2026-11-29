@@ -11,6 +11,7 @@ Every error and warning has a code. Run `lumvar explain CODE` in a terminal, or 
 |---|---|
 | [L0001](/errors/l0001/) | invalid token |
 | [L0002](/errors/l0002/) | syntax error |
+| [L0003](/errors/l0003/) | loops must be bounded |
 | [L0100](/errors/l0100/) | unknown name |
 | [L0101](/errors/l0101/) | use of moved context |
 | [L0102](/errors/l0102/) | context is never consumed |
@@ -49,3 +50,9 @@ Every error and warning has a code. Run `lumvar explain CODE` in a terminal, or 
 | [L0405](/errors/l0405/) | endorse or declassify depends on untrusted data |
 | [L0406](/errors/l0406/) | endorsement budget exceeded |
 | [L0407](/errors/l0407/) | declassifying untrusted data |
+| [L0420](/errors/l0420/) | untrusted parameter on a privileged tool |
+| [L0421](/errors/l0421/) | secret parameter on an egress tool |
+| [L0422](/errors/l0422/) | inline label loosens the policy |
+| [L0423](/errors/l0423/) | tool not listed in the policy |
+| [L0424](/errors/l0424/) | trusted entry parameter under an untrusted-entry policy |
+| [L0425](/errors/l0425/) | policy names an unknown parameter |

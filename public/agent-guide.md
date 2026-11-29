@@ -5,10 +5,10 @@ Lumvar is a programming language for LLM agents and inference programs. The comp
 ## The loop
 
 1. Write or edit a `.lum` file.
-2. Run `lumvar check FILE --json` (or the MCP tool `lumvar_check`). It returns `ok` plus diagnostics with `code`, `message`, `line`, `column`, `notes` and an `explain` text.
+2. Run `lumvar check FILE --json` (or the MCP tool `lumvar_check`). It returns `ok` plus diagnostics with `code`, `message`, `line`, `column`, `notes`, `help` (concrete fixes) and an `explain` text; security errors also carry `path`, the steps by which the data gets there.
 3. Fix every error. `lumvar explain L0101` explains any code with an example.
 4. If the program calls tools, run `lumvar audit FILE` (MCP: `lumvar_audit`) and make sure every sink is `✓`.
-5. Run it on the deterministic simulator: `lumvar run FILE --stats` (MCP: `lumvar_run`). No GPU or API key needed.
+5. Run it on the deterministic simulator: `lumvar run FILE --stats --mock-tools` (MCP: `lumvar_run`). No GPU or API key needed.
 
 Never silence a diagnostic by weakening a label (for example marking a tool's output `@trusted` when an attacker can write it). That defeats the point of the language. Restructure with the quarantine pattern below instead.
 
@@ -218,9 +218,9 @@ fn main() {
 
 ## Running for real
 
-- `lumvar run FILE --stats` uses the `sim` engine: deterministic text, exact memory accounting.
-- `lumvar run FILE --engine http --endpoint http://localhost:8000 --dialect vllm` (dialects: `sglang`, `vllm`, `llamacpp`, `openai`). `LUMVAR_API_KEY` or `OPENAI_API_KEY` is sent as a bearer token.
-- `--tool search='python search.py'` binds a tool to a command: arguments arrive as JSON on stdin and as `LUMVAR_ARG_<NAME>` environment variables; stdout is the result.
+- `lumvar run FILE --stats` uses the `sim` engine: deterministic text, exact memory accounting. The runtime fails closed: a call to a tool with no `--tool` binding is an error unless you pass `--mock-tools` (placeholder results).
+- `lumvar run FILE --engine http --endpoint http://localhost:8000 --dialect vllm` (dialects: `sglang`, `vllm`, `llamacpp`, `openai`, `openai-chat`). `LUMVAR_API_KEY` or `OPENAI_API_KEY` is sent as a bearer token. `--engine anthropic` runs on Claude with `ANTHROPIC_API_KEY`; hosted models may be declared without KV geometry (`model claude = "claude-sonnet-5-5"`). See docs/providers.md.
+- `--tool search='python search.py'` binds a tool to a command: arguments arrive as a JSON object on stdin (also as `LUMVAR_ARG_<NAME>` environment variables only with `--tool-env-args`); stdout is the result. Each call is killed after `--tool-timeout` seconds (default 60).
 - `--arg doc=@notes.txt` passes entry arguments (from a file with `@`).
 - Exit codes: 0 ok, 1 compile error, 2 usage error, 3 runtime error.
 
@@ -228,6 +228,7 @@ fn main() {
 
 | symptom | fix |
 |---|---|
+| L0003 unbounded loop (`while`, `loop`) | every loop needs a static bound for the planner: `for i in 0..MAX { ... }` with a constant `MAX`; leave early with `return` or a flag |
 | L0101 use of moved context | you used `c` after `c ++ ...`; write `let c = c ++ ...` |
 | L0102 context never consumed | add `drop c` at the end, or return it |
 | L0103 branches disagree | do the same thing to the context in both branches |
@@ -236,5 +237,6 @@ fn main() {
 | L0116 json schema does not fit | increase `max` |
 | L0400/L0401 untrusted data reaches a privileged tool | read the untrusted text in `speculate ... rollback`, return a `choice`, `endorse` it |
 | L0402/L0403 secret data reaches egress | build the outgoing message only from trusted, public context |
+| L0422/L0423 label loosens the policy, tool not in the policy | a `lumvar.policy.toml` (owned by security, see docs/policy.md) decides which tools are sources and sinks; tighten your code, never edit the policy to silence the error |
 
 Run `lumvar explain CODE` for any other code. The full documentation is at https://lumvar.veermickey.com (docs) and the error index at /errors/.

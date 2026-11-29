@@ -1,10 +1,10 @@
 error[L0301]: `mlp_mxfp4` violates its @accuracy contract: relative error bound 0.2804 > 0.25
-  --> precision.lum:10:4
+   --> precision.lum:10:4
    |
 10 | fn mlp_mxfp4(x: Tensor<[1, 64], f32, abs<=1.0>,
    |    ^^^^^^^^^ 
-   = note: inferred return type: Tensor<[1, 32], f32, abs<=32, err<=8.9721>
-   = note: use a wider format (e.g. bf16 / mxfp4_oas / nvfp4), or loosen the contract
-   = help: run `lumvar explain L0301` for details
+    = note: inferred return type: Tensor<[1, 32], f32, abs<=32, err<=8.9721>
+    = note: use a wider format (e.g. bf16 / mxfp4_oas / nvfp4), or loosen the contract
+    = help: run `lumvar explain L0301` for details
 
 1 error(s)

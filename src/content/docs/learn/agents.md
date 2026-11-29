@@ -77,6 +77,6 @@ Tools are declared with bounded result types, because their output is appended t
 tool search(query: str<=128) -> str<=2048
 ```
 
-At runtime a tool is bound to a shell command (`lumvar run --tool search='./search.sh'`). Its output is untrusted, so Lumvar enforces the declared bound by truncation. That is what makes the static memory bound hold even with arbitrary tool output.
+At runtime a tool is bound to a shell command (`lumvar run --tool search='./search.sh'`), and calling a tool that has no binding stops the run. Its output is untrusted, so Lumvar enforces the declared bound by truncation. That is what makes the static memory bound hold even with arbitrary tool output.
 
 Next: [5. Number formats →](/learn/number-formats/)

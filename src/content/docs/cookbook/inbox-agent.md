@@ -101,7 +101,7 @@ plan for `main`
 ## Simulated run
 
 ```text
-$ lumvar run examples/inbox_agent.lum --stats
+$ lumvar run examples/inbox_agent.lum --stats --mock-tools
 
 ── engine: sim ──
   peak KV                7.00 MiB   planned ≤ 31.94 MiB      ✓
