@@ -6,15 +6,17 @@ import agent from '../examples/agent_edit_history.lum?raw';
 import rag from '../examples/rag.lum?raw';
 import quant from '../examples/quant_mlp.lum?raw';
 import inbox from '../examples/inbox_agent.lum?raw';
+import blocked from '../examples/prompt_injection_blocked.lum?raw';
 
 const examples = {
+	'inbox_agent.lum': inbox,
+	'prompt_injection_blocked.lum': blocked,
 	'hello.lum': hello,
 	'review.lum': review,
 	'tree_of_thought.lum': tot,
 	'agent_edit_history.lum': agent,
 	'rag.lum': rag,
 	'quant_mlp.lum': quant,
-	'inbox_agent.lum': inbox,
 };
 ---
 
@@ -28,6 +30,7 @@ const examples = {
 		</label>
 		<div class="actions">
 			<button data-cmd="check" type="button">Check</button>
+			<button data-cmd="audit" type="button">Audit</button>
 			<button data-cmd="plan" type="button">Plan</button>
 			<button data-cmd="types" type="button">Types</button>
 			<button data-cmd="run" type="button" class="primary">Run</button>
@@ -35,6 +38,15 @@ const examples = {
 		</div>
 	</div>
 	<textarea id="pg-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Lumvar source code"></textarea>
+	<details class="pg-policy">
+		<summary>Security policy (<code>lumvar.policy.toml</code>) — optional</summary>
+		<div class="pg-policy-bar">
+			<label><input type="checkbox" id="pg-strict" /> Strict mode</label>
+			<button id="pg-policy-preset" type="button" class="ghost">Load inbox policy</button>
+			<button id="pg-policy-clear" type="button" class="ghost">Clear</button>
+		</div>
+		<textarea id="pg-policy-text" class="pg-policy-area" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="# Optional lumvar.policy.toml applied to Check and Audit" aria-label="Lumvar security policy TOML"></textarea>
+	</details>
 	<div class="out-head"><span id="pg-status">Loading compiler…</span></div>
 	<pre id="pg-out" aria-live="polite"></pre>
 </div>
@@ -45,6 +57,31 @@ const examples = {
 	const out = $('pg-out');
 	const status = $('pg-status');
 	const select = $('pg-example');
+	const policyText = $('pg-policy-text');
+	const strictBox = $('pg-strict');
+
+	const INBOX_POLICY = `version = 1
+
+[defaults]
+unlisted_tools = "deny"
+entry_params = "untrusted"
+
+[tools.read_email]
+returns = "untrusted"
+secret = true
+
+[tools.archive]
+returns = "trusted"
+sink = "privileged"
+
+[tools.flag]
+returns = "trusted"
+sink = "privileged"
+
+[tools.send_email]
+returns = "trusted"
+sink = "both"
+`;
 
 	const fromHash = () => {
 		const m = location.hash.match(/^#code=(.+)$/);
@@ -59,8 +96,16 @@ const examples = {
 
 	let saved = null;
 	try { saved = localStorage.getItem('lumvar-playground'); } catch (_) {}
-	code.value = fromHash() ?? saved ?? examples['review.lum'];
-	select.value = Object.keys(examples).find((k) => examples[k] === code.value) ?? 'review.lum';
+	code.value = fromHash() ?? saved ?? examples['inbox_agent.lum'];
+	select.value = Object.keys(examples).find((k) => examples[k] === code.value) ?? 'inbox_agent.lum';
+
+	$('pg-policy-preset').addEventListener('click', () => {
+		policyText.value = INBOX_POLICY;
+	});
+	$('pg-policy-clear').addEventListener('click', () => {
+		policyText.value = '';
+		strictBox.checked = false;
+	});
 
 	select.addEventListener('change', () => {
 		code.value = examples[select.value];
@@ -87,7 +132,13 @@ const examples = {
 		const t0 = performance.now();
 		let res;
 		try {
-			res = JSON.parse(lumvar[cmd](code.value));
+			if (cmd === 'audit') {
+				res = JSON.parse(lumvar.audit(code.value, policyText.value, strictBox.checked));
+			} else if (cmd === 'check') {
+				res = JSON.parse(lumvar.check_with_policy(code.value, policyText.value, strictBox.checked));
+			} else {
+				res = JSON.parse(lumvar[cmd](code.value));
+			}
 		} catch (err) {
 			res = { ok: false, output: String(err) };
 		}
@@ -163,6 +214,15 @@ const examples = {
 		font-variant-ligatures: none;
 	}
 	.out-head { color: var(--sl-color-gray-3); }
+	.pg-policy {
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--sl-color-gray-7) 40%, transparent);
+		box-shadow: var(--doc-glass);
+		padding: 0.7rem 1rem;
+	}
+	.pg-policy summary { cursor: pointer; color: var(--sl-color-gray-2); font-size: 0.95rem; }
+	.pg-policy-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-block: 0.6rem; }
+	.pg-policy-area { min-height: 11rem; font-size: 0.9rem; }
 	pre {
 		margin: 0;
 		min-height: 6rem;
