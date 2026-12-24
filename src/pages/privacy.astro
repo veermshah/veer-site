@@ -1,0 +1,189 @@
+---
+import Site from '../layouts/Site.astro';
+
+const title = 'Privacy Policy — Lumvar';
+const description =
+	'Privacy policy for the Lumvar website and hosted Lumvar MCP server.';
+
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		name: 'Privacy Policy',
+		description,
+		inLanguage: 'en',
+		about: { '@type': 'SoftwareApplication', name: 'Lumvar', applicationCategory: 'DeveloperApplication' },
+	},
+];
+
+const toc = [
+	{ id: 'overview', label: 'Overview' },
+	{ id: 'hosted-mcp', label: 'Hosted MCP server' },
+	{ id: 'logs', label: 'Infrastructure logs' },
+	{ id: 'local', label: 'Local CLI & self-hosting' },
+	{ id: 'contact', label: 'Contact & changes' },
+];
+---
+
+<Site
+	title={title}
+	description={description}
+	path="/privacy/"
+	jsonLd={jsonLd}
+	breadcrumbs={[
+		{ name: 'Lumvar', path: '/' },
+		{ name: 'Privacy Policy', path: '/privacy/' },
+	]}
+>
+	<header class="page-head">
+		<div class="wrap">
+			<h1>Privacy Policy</h1>
+			<p class="lede">
+				Effective December 24, 2026. This policy explains what data is processed when you visit lumvar.veermickey.com or connect to the hosted Lumvar MCP server.
+			</p>
+		</div>
+	</header>
+
+	<div class="wrap article">
+		<nav class="toc" aria-label="On this page">
+			<p class="toc-title">On this page</p>
+			<ul>
+				{
+					toc.map((t) => (
+						<li>
+							<a href={`#${t.id}`}>{t.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div class="body">
+			<section aria-labelledby="overview" class="prose">
+				<h2 id="overview">Overview</h2>
+				<p>
+					Lumvar is an open-source compiler and verification toolchain for AI agents maintained by Veer Shah. This policy covers the documentation website at <code>https://lumvar.veermickey.com</code> and the stateless hosted MCP server at <code>https://mcp.lumvar.veermickey.com/mcp</code>.
+				</p>
+				<p>
+					Lumvar does not require user accounts, does not sell or share personal data, and does not use submitted source code or policies to train machine learning models.
+				</p>
+			</section>
+
+			<section aria-labelledby="hosted-mcp" class="prose">
+				<h2 id="hosted-mcp">Data processed by the hosted MCP server</h2>
+				<p>
+					When an MCP client (such as Claude, ChatGPT, or an IDE) invokes a tool on <code>https://mcp.lumvar.veermickey.com/mcp</code>, the server processes inline <code>.lum</code> source text, optional inline policy text, and deterministic tool arguments solely in memory to return the compiler, audit, plan, or simulation result.
+				</p>
+				<ul>
+					<li><strong>No database or retention:</strong> Request bodies are not persisted to disk or stored in any database.</li>
+					<li><strong>No filesystem access:</strong> Server-side filesystem path reads are disabled in HTTP mode.</li>
+					<li><strong>No third-party LLM calls:</strong> The hosted MCP server performs static analysis and deterministic simulation only; it does not forward your code to external model providers.</li>
+					<li><strong>No model training:</strong> Submitted content is never used for training, analytics profiling, or advertising.</li>
+				</ul>
+				<p>
+					Avoid sending secrets, API keys, or sensitive personal information inside source code submitted to any remote verification service.
+				</p>
+			</section>
+
+			<section aria-labelledby="logs" class="prose">
+				<h2 id="logs">Infrastructure logs</h2>
+				<p>
+					Standard network and HTTP metadata (such as IP address, timestamp, HTTP method, response status, and user-agent) may be processed temporarily by hosting and edge providers — Fly.io (for the MCP server), Cloudflare (for DNS and edge networking), and Vercel (for the website) — strictly for routing, TLS termination, reliability, and abuse or DDoS protection.
+				</p>
+				<p>
+					The website does not set advertising cookies or run third-party behavioral tracking scripts.
+				</p>
+			</section>
+
+			<section aria-labelledby="local" class="prose">
+				<h2 id="local">Local CLI &amp; self-hosting</h2>
+				<p>
+					If you run <code>lumvar</code> locally (via npm, PyPI, Cargo, or prebuilt binaries) or self-host <code>lumvar mcp --http</code>, all source files and policies remain on your own machine or infrastructure. Lumvar does not collect telemetry from the CLI or local stdio MCP server.
+				</p>
+			</section>
+
+			<section aria-labelledby="contact" class="prose">
+				<h2 id="contact">Contact &amp; changes</h2>
+				<p>
+					If this policy changes materially, the updated version will be published on this page with a revised effective date.
+				</p>
+				<p>
+					Questions about privacy can be sent to <a href="mailto:veermickey@gmail.com">veermickey@gmail.com</a> or raised via <a href="https://github.com/veermshah/lumvar/issues">GitHub Issues</a>.
+				</p>
+			</section>
+		</div>
+	</div>
+</Site>
+
+<style>
+	.page-head {
+		padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(2rem, 1rem + 3vw, 4rem);
+	}
+	.page-head .lede {
+		margin-top: 1.5rem;
+		max-width: 56ch;
+	}
+	.article {
+		display: grid;
+		grid-template-columns: 13rem minmax(0, 1fr);
+		gap: clamp(2rem, 1rem + 4vw, 5rem);
+		padding-bottom: clamp(4rem, 3rem + 4vw, 7rem);
+	}
+	.toc {
+		position: sticky;
+		top: 5.5rem;
+		align-self: start;
+		font-size: var(--step--1);
+	}
+	.toc-title {
+		font-weight: 500;
+		margin-bottom: 0.5rem;
+	}
+	.toc ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.toc a {
+		display: block;
+		padding: 0.35rem 0;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	.toc a:hover {
+		color: var(--print);
+	}
+	.body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+		min-width: 0;
+	}
+	.body .prose {
+		max-width: 66ch;
+	}
+	.body .prose p,
+	.body .prose li {
+		line-height: 1.6;
+	}
+	.body .prose h2 {
+		margin-bottom: 0.4em;
+	}
+	.body ul {
+		padding-left: 1.2rem;
+		display: grid;
+		gap: 0.4rem;
+		margin-block: 0.75rem 1rem;
+	}
+	.body li::marker {
+		color: var(--muted);
+	}
+	@media (max-width: 60rem) {
+		.article {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.toc {
+			position: static;
+		}
+	}
+</style>
