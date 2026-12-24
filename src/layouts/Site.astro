@@ -1,9 +1,13 @@
 ---
-import '@fontsource-variable/bricolage-grotesque/opsz.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@fontsource/spectral/latin-400.css';
+import '@fontsource/spectral/latin-400-italic.css';
+import '@fontsource/spectral/latin-500.css';
+import '@fontsource/spectral/latin-600.css';
+import '@fontsource/libertinus-mono/latin-400.css';
 import '../styles/site.css';
-import fontUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
-import logo from '../assets/logo.svg?url';
+import text from '@fontsource/spectral/files/spectral-latin-400-normal.woff2?url';
+import heading from '@fontsource/spectral/files/spectral-latin-500-normal.woff2?url';
+import Logo from '../components/Logo.astro';
 
 interface Crumb {
 	name: string;
@@ -52,7 +56,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -63,9 +67,9 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
-		<meta name="theme-color" content="#17132e" media="(prefers-color-scheme: dark)" />
-		<meta name="theme-color" content="#f6f4fc" media="(prefers-color-scheme: light)" />
-		<link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+		<meta name="theme-color" content="#f2f4f3" />
+		<link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={heading} as="font" type="font/woff2" crossorigin />
 
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Lumvar" />
@@ -87,31 +91,34 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 		<script is:inline>
 			(() => {
 				document.documentElement.classList.add('js');
-				let stored = null;
+				// Paper and ink by default; dark is a choice, made with the button in the header.
 				try {
-					stored = localStorage.getItem('starlight-theme');
+					if (localStorage.getItem('starlight-theme') === 'dark') {
+						document.documentElement.dataset.theme = 'dark';
+						document.querySelector('meta[name="theme-color"]').setAttribute('content', '#161618');
+					}
 				} catch (_) {}
-				const theme =
-					stored === 'light' || stored === 'dark'
-						? stored
-						: matchMedia('(prefers-color-scheme: light)').matches
-							? 'light'
-							: 'dark';
-				document.documentElement.dataset.theme = theme;
-				if (stored === 'light' || stored === 'dark') {
-					const color = theme === 'light' ? '#f6f4fc' : '#17132e';
-					document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
-				}
 			})();
 		</script>
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
+		{/* For dark pages: paper turns clear and ink turns a light red. */}
+		<svg width="0" height="0" class="filters" aria-hidden="true">
+			<filter id="red-only" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+				<feColorMatrix values="0.12 0 0 0 0.76  0 0.12 0 0 0.05  0 0 0.12 0 0.14  0 -1.02 0 0.99 0"></feColorMatrix>
+			</filter>
+		</svg>
+		<div class="tray" aria-hidden="true">
+			<div class="sheet-paper"></div>
+			<div class="light"></div>
+			<div class="light two"></div>
+			<canvas data-ink></canvas>
+		</div>
 		<header class="top">
 			<div class="wrap top-row">
 				<a class="brand" href="/" aria-label="Lumvar home">
-					<img src={logo} alt="" width="32" height="32" />
-					<span translate="no">Lumvar</span>
+					<Logo />
 				</a>
 				<nav aria-label="Main" class="nav" id="site-nav">
 					<ul>
@@ -149,9 +156,8 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 		<footer class="foot">
 			<div class="wrap foot-grid">
 				<div class="foot-brand">
-					<a class="brand" href="/">
-						<img src={logo} alt="" width="32" height="32" />
-						<span translate="no">Lumvar</span>
+					<a class="brand" href="/" aria-label="Lumvar home">
+						<Logo />
 					</a>
 					<p class="muted">
 						A programming language for LLM agents. Prompt-injection safety and KV-cache budgets, checked by the compiler.
@@ -200,6 +206,11 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 		</footer>
 
 		<script>
+			import { initInk } from '../scripts/ink';
+			import { initDepth } from '../scripts/depth';
+			initInk();
+			initDepth();
+
 			// Copy buttons: any button with data-copy.
 			document.addEventListener('click', async (event) => {
 				const target = event.target;
@@ -254,7 +265,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 			toggle?.addEventListener('click', () => {
 				const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
 				document.documentElement.dataset.theme = next;
-				const color = next === 'light' ? '#f6f4fc' : '#17132e';
+				const color = next === 'light' ? '#f2f4f3' : '#161618';
 				document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
 				try {
 					localStorage.setItem('starlight-theme', next);
@@ -264,14 +275,16 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 		</script>
 
 		<style>
+			.filters {
+				position: absolute;
+			}
 			.top {
 				position: sticky;
 				top: 0;
 				z-index: 20;
-				background: color-mix(in srgb, var(--night) 88%, transparent);
+				background: color-mix(in srgb, var(--paper) 94%, transparent);
 				backdrop-filter: blur(10px);
 				-webkit-backdrop-filter: blur(10px);
-				border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 			}
 			.top-row {
 				display: flex;
@@ -282,16 +295,12 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 			.brand {
 				display: inline-flex;
 				align-items: center;
-				gap: 0.6rem;
-				color: var(--vellum);
-				font-weight: 750;
-				font-size: 1.3rem;
-				letter-spacing: -0.02em;
+				color: var(--print);
 				text-decoration: none;
 				min-height: 44px;
 			}
 			.brand:hover {
-				color: var(--vellum);
+				color: var(--print);
 			}
 			.nav {
 				flex: 1;
@@ -316,18 +325,18 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 				padding-inline: 0.7rem;
 				color: var(--muted);
 				text-decoration: none;
-				font-weight: 550;
+				font-weight: 500;
 				white-space: nowrap;
 				border-radius: 8px;
 			}
 			.nav a:hover,
 			.nav a[aria-current='page'] {
-				color: var(--vellum);
+				color: var(--print);
 			}
 			.nav a[aria-current='page'] {
 				text-decoration: underline;
-				text-decoration-color: var(--lumen);
-				text-decoration-thickness: 2px;
+				text-decoration-color: var(--print);
+				text-decoration-thickness: 1px;
 				text-underline-offset: 0.45em;
 			}
 			.tools {
@@ -348,8 +357,8 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 				transition: color 0.15s ease, background-color 0.15s ease;
 			}
 			.icon-link:hover {
-				color: var(--vellum);
-				background: var(--raised);
+				color: var(--print);
+				background: var(--pane);
 			}
 			:global([data-theme='dark']) .theme-toggle .moon,
 			:global([data-theme='light']) .theme-toggle .sun {
@@ -393,16 +402,14 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 					border-radius: 8px;
 				}
 				.menu-toggle[aria-expanded='true'] {
-					color: var(--vellum);
-					background: var(--raised);
+					color: var(--print);
+					background: var(--pane);
 				}
 			}
 
 			.foot {
-				border-top: 1px solid var(--line);
 				padding-block: 3.5rem 4rem;
 				padding-bottom: max(4rem, env(safe-area-inset-bottom));
-				background: var(--sunk);
 			}
 			.foot-grid {
 				display: grid;
@@ -426,7 +433,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
 				text-decoration: none;
 			}
 			.foot li a:hover {
-				color: var(--vellum);
+				color: var(--print);
 				text-decoration: underline;
 			}
 			@media (max-width: 60rem) {

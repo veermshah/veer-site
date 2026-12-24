@@ -1,0 +1,85 @@
+---
+// The email agent from the README. The ink film starts when the drop lands on
+// read_email and follows the path that `lumvar check` prints for this program.
+import Sheet from './Sheet.astro';
+import source from '../snippets/inbox_leak.lum?raw';
+import { assertRows, type Row } from '../lib/sheet';
+
+const wide: Row[] = [
+	{ n: 7, y: 4.6, text: 'fn main() {' },
+	{ n: 8, y: 6.7, text: '  let base = open TRIAGE' },
+	{ n: 9, y: 11.2, text: '  let (base, {{6.4|reply}}) = {{5.3|gen}} base ++ "\\n<email>\\n" ++ {{0.4|read_email(0)}}' },
+	{ y: 13.3, col: 22, text: '++ "\\n</email>\\nDraft a reply:" max 128' },
+	{ n: 10, y: 18.2, text: '  let r = send_email("me@example.com", reply)' },
+	{ n: 11, y: 21.6, text: '  drop base' },
+	{ n: 12, y: 23.7, text: '}' },
+];
+const phone: Row[] = [
+	{ y: 2.2, text: 'fn main() {' },
+	{ y: 4.4, text: '  let base = open TRIAGE' },
+	{ y: 9, text: '  let (base, {{6.4|reply}}) =' },
+	{ y: 11.2, text: '    {{5.3|gen}} base ++ "\\n<email>\\n"' },
+	{ y: 13.4, text: '    ++ {{0.4|read_email(0)}}' },
+	{ y: 15.6, text: '    ++ "\\n</email>\\nDraft a reply:"' },
+	{ y: 17.8, text: '    max 128' },
+	{ y: 24, text: '  let r = send_email(' },
+	{ y: 26.2, text: '    "me@example.com",' },
+	{ y: 28.4, text: '    reply)' },
+	{ y: 30.6, text: '  drop base' },
+	{ y: 32.8, text: '}' },
+];
+assertRows(wide, source, 7, 12);
+assertRows(phone, source, 7, 12);
+---
+
+<Sheet
+	name="path"
+	rate={1.5}
+	label="A program that drafts a reply to an email and sends it. Ink spreads from read_email through gen and reply, and a block of glass stops it before send_email."
+	wide={{ w: 48, h: 26.6, top: 2.6, x: 3.6, rows: wide, film: '/ink/path.mp4', still: '/ink/path-end.webp', filmH: 27 }}
+	phone={{ w: 24, h: 41.5, top: 0.6, x: 0.8, rows: phone, film: '/ink/path-phone.mp4', still: '/ink/path-phone-end.webp', filmH: 43 }}
+>
+	<Fragment slot="wide">
+		<i class="target" data-bead-to style="left:40.4em;top:10.96em"></i>
+		<i class="slab" data-at="9.6" style="left:30.16em;top:17.96em"></i>
+		<p class="stamp step" data-at="1.1" style="left:31.6em;top:3.3em"><b>1</b><span>untrusted text<br />enters here</span></p>
+		<p class="stamp step" data-at="5.5" style="left:16.4em;top:6.75em"><b>2</b><span>the model reads it</span></p>
+		<p class="stamp step" data-at="6.9" style="left:3.1em;top:11.5em"><b>3</b><span>it flows<br />into reply</span></p>
+		<p class="stamp step" data-at="9.7" style="left:29.6em;top:14.1em"><b>4</b><span>it becomes argument<br />body of send_email</span></p>
+		<p class="stamp err" data-at="10.4" style="left:18.6em;top:20.4em"><strong>error[L0400]</strong><span>argument `body` of `send_email` may be<br />controlled by untrusted data</span></p>
+	</Fragment>
+	<Fragment slot="phone">
+		<i class="target" data-bead-to style="left:9.4em;top:13.16em"></i>
+		<i class="slab" data-at="9.6" style="left:5.05em;top:28.16em"></i>
+		<p class="stamp step" data-at="1.1" style="left:12.6em;top:11.2em"><b>1</b></p>
+		<p class="stamp step" data-at="5.5" style="left:0.7em;top:8.6em"><b>2</b></p>
+		<p class="stamp step" data-at="6.9" style="left:13.9em;top:6.4em"><b>3</b></p>
+		<p class="stamp step" data-at="9.7" style="left:0.4em;top:23.4em"><b>4</b></p>
+		<p class="stamp err" data-at="10.4" style="left:0.8em;top:34.4em"><strong>error[L0400]</strong><span>argument `body` of `send_email`<br />may be controlled by<br />untrusted data</span></p>
+	</Fragment>
+</Sheet>
+<ol class="phone-steps">
+	<li>untrusted text enters here</li>
+	<li>the model reads it</li>
+	<li>it flows into <code>reply</code></li>
+	<li>it becomes argument <code>body</code> of <code>send_email</code></li>
+</ol>
+
+<style>
+	.target {
+		position: absolute;
+	}
+	.phone-steps {
+		display: none;
+		margin: 0.5rem 0 0;
+		padding-left: 1.6rem;
+	}
+	.phone-steps li::marker {
+		font-weight: 600;
+	}
+	@media (max-width: 47.99rem) {
+		.phone-steps {
+			display: block;
+		}
+	}
+</style>

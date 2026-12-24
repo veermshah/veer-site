@@ -1,7 +1,8 @@
-// Renders public/og.png (1200x630 share image) and public/apple-touch-icon.png.
-// Text is converted to SVG paths with opentype.js, so the output does not depend
-// on fonts installed on the machine. Run: node scripts/make-og.mjs
-import { readFileSync } from 'node:fs';
+// Renders public/og.png (1200x630 share image) and brand/readme-header.png from
+// the same paper, ink and glass as the home page. Text is converted to SVG paths
+// with opentype.js, so the output does not depend on fonts installed on the
+// machine. Run: node scripts/make-og.mjs (after scripts/make-brand.mjs)
+import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -10,15 +11,12 @@ import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const fontFile = (w) =>
-	require.resolve(`@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-${w}-normal.woff`);
 const load = (w) => {
-	const buf = readFileSync(fontFile(w));
+	const buf = readFileSync(require.resolve(`@fontsource/spectral/files/spectral-latin-${w}-normal.woff`));
 	return opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 };
-const bold = load(800);
+const regular = load(400);
 const medium = load(500);
-const semi = load(600);
 
 // opentype.js's own toPathData can print NaN for some coordinates, so format here.
 const n = (v) => (Math.round(v * 100) / 100).toString();
@@ -52,44 +50,64 @@ const text = (font, str, x, y, size, fill, tracking = 0) =>
 	`<path d="${layout(font, str, x, y, size, tracking).d}" fill="${fill}"/>`;
 const width = (font, str, size, tracking = 0) => layout(font, str, 0, 0, size, tracking).width;
 
-const W = 1200;
-const H = 630;
-const pad = 80;
-const logo = (x, y, s) => `
-  <g transform="translate(${x} ${y}) scale(${s / 64})">
-    <rect width="64" height="64" rx="16" fill="#5B3CC4"/>
-    <circle cx="42.5" cy="21.5" r="10" fill="#B9A4FF" fill-opacity=".45"/>
-    <circle cx="42.5" cy="21.5" r="5.5" fill="#fff"/>
-    <path d="M21 15v30h23" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </g>`;
+const ink = (name) => join(root, 'public/ink', name);
+const PRINT = '#1b1b1d';
+const QUIET = '#3b3e41';
 
-const errLabel = 'error[L0400]';
-const errText = 'untrusted data reaches a trusted position';
-const errSize = 30;
-const errLabelW = width(semi, errLabel, errSize);
-
-const tagline = 'A programming language for LLM agents, with safety and cost proven up front.';
-for (const [font, str, size] of [[medium, tagline, 27], [bold, 'is a compile error.', 104]]) {
-	if (width(font, str, size) > W - 2 * pad) throw new Error(`text too wide for the share image: ${str}`);
+/** Paper with the light of the water on it, then the dish of ink, then `paths` in print. */
+async function render(out, W, H, dish, extra, paths) {
+	const inkSize = Math.round(dish.size * 0.8594);
+	// Fade the shadow out before the edge of the picture.
+	const fade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${dish.size}" height="${dish.size}"><radialGradient id="f"><stop offset=".88"/><stop offset="1" stop-opacity="0"/></radialGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`);
+	const ring = await sharp(ink('ring.webp')).resize(dish.size).composite([{ input: fade, blend: 'dest-in' }]).png().toBuffer();
+	const swirl = await sharp(ink('ring-still.webp')).resize(inkSize).png().toBuffer();
+	const inset = Math.round((dish.size - inkSize) / 2);
+	/** A tile repeated over the whole canvas. */
+	const cover = async (name, size) => {
+		const input = await sharp(ink(name)).resize(size).extract({ left: 0, top: 0, width: Math.min(size, W), height: Math.min(size, H) }).png().toBuffer();
+		return { input, tile: true, gravity: 'northwest' };
+	};
+	const words = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${paths}</svg>`;
+	await sharp({ create: { width: W, height: H, channels: 3, background: '#f2f4f3' } })
+		.composite([
+			await cover('paper.webp', 768),
+			await cover('light.webp', 900),
+			{ input: swirl, left: dish.x + inset, top: dish.y + inset, blend: 'multiply' },
+			{ input: ring, left: dish.x, top: dish.y },
+			...extra,
+			{ input: Buffer.from(words) },
+		])
+		.png({ compressionLevel: 9, palette: true, quality: 92 })
+		.toFile(join(root, out));
+	console.log('wrote', out);
 }
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <rect width="${W}" height="${H}" fill="#17132E"/>
-  ${logo(pad, 70, 64)}
-  ${text(bold, 'Lumvar', pad + 84, 120, 46, '#EEEAFB', -0.5)}
-  ${text(bold, 'Prompt injection', pad, 285, 104, '#EEEAFB', -3)}
-  ${text(bold, 'is a compile error.', pad, 392, 104, '#EEEAFB', -3)}
-  <rect x="${pad}" y="452" width="${errLabelW + 36}" height="52" rx="10" fill="#FF6F8E" fill-opacity="0.14"/>
-  ${text(semi, errLabel, pad + 18, 488, errSize, '#FF6F8E')}
-  ${text(medium, errText, pad + errLabelW + 56, 488, errSize, '#AAA3CA')}
-  ${text(medium, tagline, pad, 570, 27, '#AAA3CA')}
-</svg>`;
+// Share image: the headline of the home page.
+{
+	const size = 104;
+	const x = 70;
+	const base = 212;
+	const headline = await sharp(ink('headline.webp')).resize(Math.round(size * 8)).png().toBuffer();
+	const tagline = ['A programming language that checks', 'AI agents before they run.'];
+	await render(
+		'public/og.png', 1200, 630, { size: 560, x: 712, y: 118 },
+		[{ input: headline, left: Math.round(x - size * 0.17), top: Math.round(base - size * 0.95) }],
+		text(medium, 'is a compile error.', x, base + 108, size, PRINT, -2) +
+			tagline.map((t, i) => text(regular, t, x, 446 + i * 42, 34, QUIET)).join('') +
+			text(regular, 'Lumvar', x, 566, 50, PRINT),
+	);
+}
 
-await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(join(root, 'public/og.png'));
-
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
-  <rect width="180" height="180" fill="#5B3CC4"/>
-  ${logo(18, 18, 144)}
-</svg>`;
-await sharp(Buffer.from(icon)).png().toFile(join(root, 'public/apple-touch-icon.png'));
-console.log('wrote public/og.png and public/apple-touch-icon.png');
+// README header: the film's last shot.
+{
+	mkdirSync(join(root, 'brand'), { recursive: true });
+	const size = 250;
+	const x = 110;
+	const rAt = x + width(regular, 'Lumva', size);
+	const dish = 440;
+	await render(
+		'brand/readme-header.png', 1600, 560, { size: dish, x: Math.round(rAt + size * 0.66 - dish / 2), y: Math.round(300 - size * 0.31 - dish / 2) },
+		[],
+		text(regular, 'Lumvar', x, 300, size, PRINT) + text(regular, 'A programming language that checks AI agents before they run.', x + 8, 476, 50, QUIET),
+	);
+}

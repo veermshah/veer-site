@@ -8,7 +8,7 @@ interface Props {
 const { cmd, label = 'command', size = 'normal' } = Astro.props;
 ---
 
-<div class:list={['cmd', size]}>
+<div class:list={['cmd', size]} data-glass>
 	<span class="prompt" aria-hidden="true">$</span>
 	<code translate="no" tabindex="0">{cmd}</code>
 	<button type="button" class="copy" data-copy={cmd} aria-label={`Copy ${label}`}>Copy</button>
@@ -16,23 +16,22 @@ const { cmd, label = 'command', size = 'normal' } = Astro.props;
 </div>
 
 <style>
-	/* A command, not a form field: one dark strip, a prompt, the text, a quiet button. */
+	/* A command, not a form field: one strip of glass, a prompt, the text, a quiet button. */
 	.cmd {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
 		min-width: 0;
 		max-width: 100%;
-		padding: 0.3rem 0.3rem 0.3rem 1rem;
-		background: var(--sunk);
-		border: 1px solid var(--line);
-		border-radius: 12px;
+		padding: 0.55rem 0.55rem 0.55rem 1.2rem;
+		background: var(--pane);
+		box-shadow: var(--glass);
+		border-radius: 14px;
 	}
 	.prompt {
-		color: var(--lumen);
+		color: var(--muted);
 		font-family: var(--font-code);
-		font-size: 0.85rem;
-		font-weight: 700;
+		font-size: 1rem;
 		user-select: none;
 	}
 	.cmd code {
@@ -40,8 +39,8 @@ const { cmd, label = 'command', size = 'normal' } = Astro.props;
 		min-width: 0;
 		overflow-x: auto;
 		white-space: nowrap;
-		font-size: 0.86rem;
-		color: var(--vellum);
+		font-size: 1rem;
+		color: var(--print);
 		background: none;
 		border: 0;
 		border-radius: 4px;
@@ -49,11 +48,10 @@ const { cmd, label = 'command', size = 'normal' } = Astro.props;
 		scrollbar-width: thin;
 	}
 	.large code {
-		font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
-		font-weight: 600;
+		font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
 	}
 	.large .prompt {
-		font-size: 1rem;
+		font-size: 1.2rem;
 	}
 	.copy {
 		flex: none;
@@ -61,24 +59,24 @@ const { cmd, label = 'command', size = 'normal' } = Astro.props;
 		min-width: 4.75rem;
 		padding: 0.4rem 0.9rem;
 		font: inherit;
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--vellum);
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--print);
 		background: transparent;
 		border: 1px solid var(--line-strong);
-		border-radius: 9px;
+		border-radius: 10px;
 		cursor: pointer;
 		transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 	}
 	.copy:hover {
-		border-color: var(--lumen);
-		background: var(--raised);
+		border-color: var(--print);
 	}
 	.copy:active {
 		background: var(--line);
 	}
 	.copy[data-done] {
-		border-color: var(--ok);
-		color: var(--ok);
+		background: var(--print);
+		border-color: var(--print);
+		color: var(--paper);
 	}
 </style>

@@ -1,0 +1,46 @@
+---
+// The light and dark switch, the same button as on the landing pages.
+---
+
+<button type="button" class="theme-switch" data-theme-switch aria-label="Switch to dark theme">
+	<svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>
+	<svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"></path></svg>
+</button>
+
+<script>
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]');
+	const root = document.documentElement;
+	const sync = () => buttons.forEach((b) => b.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'));
+	sync();
+	buttons.forEach((b) =>
+		b.addEventListener('click', () => {
+			const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+			root.dataset.theme = next;
+			document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f2f4f3' : '#161618');
+			try {
+				localStorage.setItem('starlight-theme', next);
+			} catch {}
+			sync();
+		}),
+	);
+</script>
+
+<style>
+	.theme-switch {
+		display: inline-grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		background: none;
+		color: var(--sl-color-gray-3);
+		cursor: pointer;
+	}
+	.theme-switch:hover {
+		color: var(--sl-color-white);
+	}
+	:global([data-theme='dark']) .moon,
+	:global([data-theme='light']) .sun {
+		display: none;
+	}
+</style>

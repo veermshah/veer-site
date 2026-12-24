@@ -123,54 +123,51 @@ const examples = {
 </script>
 
 <style>
-	.pg { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+	.pg { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.9rem; }
 	.bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
-	label { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; color: var(--sl-color-gray-2); }
+	label { display: flex; gap: 0.5rem; align-items: center; color: var(--sl-color-gray-2); }
 	select, button {
 		font: inherit;
-		font-size: 0.9rem;
-		padding: 0.4rem 0.8rem;
-		border-radius: 0.4rem;
-		border: 1px solid var(--sl-color-gray-5);
-		background: var(--sl-color-gray-6);
+		min-height: 44px;
+		padding: 0.4rem 1.1rem;
+		border-radius: 12px;
+		border: 0;
+		background: color-mix(in srgb, var(--sl-color-gray-7) 60%, transparent);
+		box-shadow: var(--doc-glass);
 		color: var(--sl-color-white);
 		cursor: pointer;
 	}
-	.actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-	button.primary { background: var(--sl-color-accent); color: var(--sl-color-black); border-color: var(--sl-color-accent); font-weight: 600; }
-	:root[data-theme='light'] button.primary { color: #fff; }
-	button.ghost { background: transparent; }
+	select option { background: var(--sl-color-gray-7); }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+	button.primary { background: var(--sl-color-white); color: var(--sl-color-black); box-shadow: none; font-weight: 500; }
+	button.ghost { background: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 0.2em; }
+	textarea,
+	pre {
+		border: 0;
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--sl-color-gray-7) 60%, transparent);
+		box-shadow: var(--doc-glass);
+		color: var(--sl-color-white);
+		font-family: var(--sl-font-mono);
+		padding: 1.1rem 1.35rem;
+		white-space: pre;
+		overflow: auto;
+	}
 	textarea {
 		width: 100%;
 		min-height: 26rem;
 		resize: vertical;
-		font-family: var(--sl-font-mono);
-		font-size: 0.85rem;
+		font-size: 1rem;
 		line-height: 1.5;
-		padding: 0.9rem 1rem;
-		border-radius: 0.5rem;
-		border: 1px solid var(--sl-color-gray-5);
-		background: var(--sl-color-gray-7, var(--sl-color-black));
-		color: var(--sl-color-white);
 		tab-size: 2;
 		font-variant-ligatures: none;
-		white-space: pre;
-		overflow: auto;
 	}
-	.out-head { font-size: 0.8rem; color: var(--sl-color-gray-3); }
+	.out-head { color: var(--sl-color-gray-3); }
 	pre {
 		margin: 0;
 		min-height: 6rem;
 		max-height: 32rem;
-		overflow: auto;
-		padding: 0.9rem 1rem;
-		border-radius: 0.5rem;
-		font-size: 0.8rem;
+		font-size: 0.95rem;
 		line-height: 1.45;
-		background: var(--sl-color-gray-6);
-		border-left: 3px solid var(--sl-color-gray-4);
-		white-space: pre;
 	}
-	pre[data-ok='yes'] { border-left-color: #3fb950; }
-	pre[data-ok='no'] { border-left-color: #f85149; }
 </style>

@@ -1,0 +1,22 @@
+---
+// The name with its last letter over a dish of red ink. Drawn by scripts/make-brand.mjs.
+import mark from '../assets/lockup.json';
+---
+
+<svg class="lockup" viewBox={mark.viewBox} width={mark.width} height={mark.height} aria-hidden="true">
+	<g class="on-light" set:html={mark.light} />
+	<g class="on-dark" set:html={mark.dark} />
+	<path d={mark.word} fill="currentColor" />
+</svg>
+
+<style>
+	.lockup {
+		height: 3rem;
+		width: auto;
+		display: block;
+	}
+	:global([data-theme='dark']) .on-light,
+	:global([data-theme='light']) .on-dark {
+		display: none;
+	}
+</style>
