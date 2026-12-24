@@ -1,0 +1,15 @@
+error[L0400]: argument `body` of `send_email` may be controlled by untrusted data (`send_email` is privileged)
+   --> inbox_leak.lum:10:40
+   |
+10 |   let r = send_email("me@example.com", reply)
+   |                                        ^^^^^ 4. it becomes argument `body` of `send_email`
+    = path: how the data gets here, step by step
+   ::: inbox_leak.lum:9:52
+   |
+ 9 |   let (base, reply) = gen base ++ "\n<email>\n" ++ read_email(0) ++ "\n</email>\nDraft a reply:" max 128
+   |                                                    ^^^^^^^^^^^^^ 1. untrusted text enters here (`read_email`)
+   |                       ^^^ 2. the model reads it, so its reply depends on it (`gen`)
+   |              ^^^^^ 3. it flows into `reply`
+    = note: a prompt injection in that data could choose this value
+
+   … the rest of this error and a second one, L0402, trimmed for space

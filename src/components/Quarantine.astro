@@ -1,0 +1,63 @@
+---
+// The same email, read inside `speculate ... rollback`: a glass dish round the
+// block. The ink film fills the dish, then runs backwards at `rollback v`.
+import Sheet from './Sheet.astro';
+import source from '../examples/inbox_agent.lum?raw';
+import { assertRows, type Row } from '../lib/sheet';
+
+const wide: Row[] = [
+	{ n: 26, y: 4.2, text: 'let (b, verdict) = speculate base {' },
+	{ n: 27, y: 9.4, col: 2, text: 'let (c, v) = gen base ++ "\\n<email>\\n" ++ read_email(i)' },
+	{ y: 12, col: 15, text: '++ "\\n</email>\\nAction:" max 8' },
+	{ y: 14.6, col: 15, text: 'as choice[{{u4.4|"archive"}}, {{u4.4|"flag"}}, {{u4.4|"keep"}}]' },
+	{ n: 28, y: 17.7, col: 2, text: '{{u2.6|rollback v}}' },
+	{ n: 29, y: 22.3, text: '}' },
+	{ n: 30, y: 24.2, text: 'base = b' },
+	{ n: 31, y: 26.1, text: 'let action = endorse(verdict)' },
+];
+const phone: Row[] = [
+	{ y: 1.6, text: 'let (b, verdict) = speculate base {' },
+	{ y: 5.4, col: 2, text: 'let (c, v) = gen base' },
+	{ y: 7.8, col: 4, text: '++ "\\n<email>\\n"' },
+	{ y: 10.2, col: 4, text: '++ read_email(i)' },
+	{ y: 12.6, col: 4, text: '++ "\\n</email>\\nAction:"' },
+	{ y: 15, col: 4, text: 'max 8 as choice[' },
+	{ y: 17.4, col: 4, text: '{{u3.8|"archive"}}, {{u3.8|"flag"}}, {{u3.8|"keep"}}]' },
+	{ y: 20.6, col: 2, text: '{{u2|rollback v}}' },
+	{ y: 25.4, text: '}' },
+	{ y: 27.4, text: 'base = b' },
+	{ y: 29.4, text: 'let action = endorse(verdict)' },
+];
+assertRows(wide, source, 26, 31);
+assertRows(phone, source, 26, 31);
+---
+
+<Sheet
+	name="dish"
+	label="The email is read inside a speculate block, drawn as a glass dish. Ink fills the dish, cannot leave it, and is gone after rollback. Only one of three fixed words gets out."
+	wide={{ w: 48, h: 27.6, top: 2.4, x: 3.6, rows: wide, film: '/ink/dish.mp4', filmH: 27 }}
+	phone={{ w: 24, h: 34.6, top: 0, x: 0.9, rows: phone, film: '/ink/dish-phone.mp4', filmH: 27 }}
+>
+	<i slot="wide-under" class="dish" style="left:2.8em;top:5.7em;width:42.4em;height:14.4em"></i>
+	<i slot="phone-under" class="dish" style="left:0.4em;top:3.5em;width:23.2em;height:19.4em"></i>
+	<Fragment slot="wide">
+		<p class="stamp note" data-at="3.4" style="left:5em;top:16.55em">Only one of three fixed words gets out.</p>
+		<p class="stamp err" data-at="4.7" style="left:28em;top:22.9em"><strong>ok:</strong><span>1 function(s) checked, 1 planned</span></p>
+	</Fragment>
+	<Fragment slot="phone">
+		<p class="stamp err" data-at="4.1" style="left:0.9em;top:30.4em"><strong>ok:</strong><span>1 function(s) checked, 1 planned</span></p>
+	</Fragment>
+</Sheet>
+
+<style is:global>
+	/* The dish picture is cut in nine, so its rim keeps its thickness at any size. */
+	.sheet .dish {
+		position: absolute;
+		border: solid transparent;
+		border-width: 4.6em;
+		border-image: var(--dish) 170 170 170 170 fill / 1 / 1.5em 1.5em 1.5em 1.5em stretch;
+	}
+	.sheet .note {
+		font-size: 1.3em;
+	}
+</style>

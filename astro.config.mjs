@@ -7,6 +7,22 @@ import lumvarGrammar from './lumvar.tmLanguage.json' with { type: 'json' };
 
 const SITE = process.env.SITE_URL || 'https://lumvar.veermickey.com';
 
+/** A code theme with one colour of print. */
+const printed = (/** @type {'light' | 'dark'} */ type) => {
+	const dark = type === 'dark';
+	const print = dark ? '#eceeed' : '#1b1b1d';
+	const quiet = dark ? '#b3b8b6' : '#54585a';
+	return {
+		name: `lumvar-print-${type}`,
+		type,
+		colors: { 'editor.background': dark ? '#1f2022' : '#f8faf9', 'editor.foreground': print },
+		settings: [
+			{ settings: { foreground: print } },
+			{ scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: quiet, fontStyle: 'italic' } },
+		],
+	};
+};
+
 export default defineConfig({
 	markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
 	site: SITE,
@@ -15,21 +31,23 @@ export default defineConfig({
 			title: 'Lumvar',
 			description:
 				'Lumvar is a programming language for LLM agents. The compiler rejects prompt-injection flows and proves KV-cache memory, token cost and numeric accuracy before anything runs.',
-			logo: { src: './src/assets/logo.svg', alt: '', replacesTitle: false },
+			logo: { light: './src/assets/lockup-light.svg', dark: './src/assets/lockup-dark.svg', alt: 'Lumvar', replacesTitle: true },
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/veermshah/lumvar' }],
 			editLink: { baseUrl: 'https://github.com/veermshah/veer-site/edit/main/' },
 			customCss: [
-				'@fontsource-variable/bricolage-grotesque/opsz.css',
-				'@fontsource-variable/jetbrains-mono/wght.css',
+				'@fontsource/spectral/latin-400.css',
+				'@fontsource/spectral/latin-400-italic.css',
+				'@fontsource/spectral/latin-500.css',
+				'@fontsource/spectral/latin-600.css',
+				'@fontsource/libertinus-mono/latin-400.css',
 				'katex/dist/katex.min.css',
 				'./src/styles/custom.css',
 			],
 			head: [
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
 				{ tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' } },
-				{ tag: 'meta', attrs: { name: 'theme-color', content: '#17132e', media: '(prefers-color-scheme: dark)' } },
-				{ tag: 'meta', attrs: { name: 'theme-color', content: '#f6f4fc', media: '(prefers-color-scheme: light)' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#f2f4f3' } },
 				{ tag: 'meta', attrs: { property: 'og:image', content: new URL('/og.png', SITE).href } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
@@ -42,7 +60,25 @@ export default defineConfig({
 				},
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: new URL('/og.png', SITE).href } },
 			],
-			expressiveCode: { shiki: { langs: [lumvarGrammar] } },
+			// The docs are printed: code is black (or white) with grey comments. Red is
+			// kept for untrusted data, on every page of the site.
+			expressiveCode: {
+				shiki: { langs: [lumvarGrammar] },
+				themes: [printed('light'), printed('dark')],
+				styleOverrides: {
+					borderRadius: '14px',
+					borderColor: 'transparent',
+					codeFontFamily: 'var(--sl-font-mono)',
+					codeFontSize: '0.98rem',
+					codeLineHeight: '1.5',
+					uiFontFamily: 'var(--sl-font)',
+					frames: { shadowColor: 'transparent' },
+				},
+			},
+			components: {
+				ThemeProvider: './src/components/ThemeProvider.astro',
+				ThemeSelect: './src/components/ThemeSelect.astro',
+			},
 			lastUpdated: true,
 			sidebar: [
 				{ label: 'Get started with your agent', link: '/agents/' },

@@ -1,80 +1,85 @@
-/* Metric-matched fallbacks for Bricolage Grotesque, so the swap to the web font
-   does not shift the layout (values measured from the font files). */
-@font-face {
-	font-family: 'Bricolage Fallback';
-	src: local('Arial'), local('Liberation Sans'), local('Helvetica');
-	font-weight: 100 550;
-	size-adjust: 107%;
-	ascent-override: 87%;
-	descent-override: 25%;
-	line-gap-override: 0%;
-}
-@font-face {
-	font-family: 'Bricolage Fallback';
-	src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
-	font-weight: 551 900;
-	size-adjust: 102%;
-	ascent-override: 91%;
-	descent-override: 26%;
-	line-gap-override: 0%;
-}
-
-/* Lumvar marketing pages. Tokens are shared with the docs (see custom.css).
-   Color is semantic: lumen = trusted / the brand, taint = untrusted data,
-   refusal = a compiler error. They are not used as decoration. */
+/* Lumvar landing pages: a sheet of printed paper under clear water.
+   Three rules, taken from the Lumvar film:
+     red    is ink a stranger wrote (untrusted data). Nothing else is ever red.
+     black  is print: the program, the compiler, the words on this page.
+     glass  is a rule the compiler proves. Ink cannot get past it.
+   Tokens are shared with the docs (see custom.css). */
 
 :root {
-	color-scheme: dark;
-	--night: #17132e;
-	--raised: #221c40;
-	--sunk: #110e24;
-	--line: #4a4080;
-	--line-strong: #8a82b5;
-	--vellum: #eeeafb;
-	--muted: #aaa3ca;
-	--lumen: #b9a4ff;
-	--lumen-strong: #d6caff;
-	--lumen-ink: #17132e;
-	--taint: #f6b44b;
-	--taint-wash: rgba(246, 180, 75, 0.16);
-	--refusal: #ff6f8e;
-	--refusal-wash: rgba(255, 111, 142, 0.12);
-	--ok: #8fe0b0;
+	color-scheme: light;
+	--paper: #f2f4f3;
+	--paper-image: url('/ink/paper.webp');
+	--print: #1b1b1d;
+	--muted: #3b3e41;
+	--line: #c9cecc;
+	--line-strong: #7d8482;
+	--ink: #a80d22;
+	--ink-wash: rgba(200, 16, 46, 0.1);
 
-	--font-text: 'Bricolage Grotesque Variable', 'Bricolage Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--font-code: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+	/* Glass: a pale body, a thick clear rim that catches light from the upper left,
+	   and the bright line it throws on the paper at the lower right. */
+	--pane: rgba(250, 252, 251, 0.62);
+	--glass:
+		inset 0 0 0 1px rgba(120, 130, 127, 0.3), inset 0 0 0 5px rgba(146, 156, 153, 0.17), inset 0 0 0 6px rgba(255, 255, 255, 0.85),
+		inset 7px 9px 14px -8px rgba(60, 70, 68, 0.28), 1px 2px 0 rgba(255, 255, 255, 0.9), 7px 10px 16px -4px rgba(50, 60, 58, 0.2);
+	--glass-small:
+		inset 0 0 0 1px rgba(110, 120, 117, 0.42), inset 0 0 0 3px rgba(150, 160, 157, 0.18), inset 0 0 0 4px rgba(255, 255, 255, 0.8),
+		1px 1px 0 rgba(255, 255, 255, 0.9), 4px 6px 9px -3px rgba(50, 60, 58, 0.2);
+	--slab: url('/ink/slab.webp');
+	--dish: url('/ink/dish.webp');
+	--ring: url('/ink/ring.webp');
+	--wet: none;
+	--wet-blend: multiply;
 
-	/* A modular scale (ratio 1.25) from a 1.0625rem body. */
-	--step--1: 0.875rem;
-	--step-0: 1.0625rem;
-	--step-1: 1.33rem;
-	--step-2: 1.66rem;
-	--step-3: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
-	--step-4: clamp(2.5rem, 1.4rem + 4.6vw, 5.4rem);
+	--font-text: 'Spectral', 'Spectral Fallback', Georgia, 'Times New Roman', serif;
+	--font-code: 'Libertinus Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-	--measure: 64ch;
+	--step--1: 1rem;
+	--step-0: 1.1875rem;
+	--step-1: 1.4rem;
+	--step-2: clamp(1.6rem, 1.4rem + 0.8vw, 2.05rem);
+	--step-3: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem);
+	--step-4: clamp(2.6rem, 1rem + 6.6vw, 6rem);
+
+	--measure: 62ch;
 	--page: 76rem;
 	--gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
-	--radius: 10px;
+	--radius: 14px;
 }
 
-:root[data-theme='light'] {
-	color-scheme: light;
-	--night: #f6f4fc;
-	--raised: #ffffff;
-	--sunk: #ece8f8;
-	--line: #b9b0d9;
-	--line-strong: #6f6799;
-	--vellum: #1d1838;
-	--muted: #5d5680;
-	--lumen: #5b3cc4;
-	--lumen-strong: #3f2595;
-	--lumen-ink: #ffffff;
-	--taint: #8f4f00;
-	--taint-wash: rgba(214, 133, 18, 0.16);
-	--refusal: #c0264a;
-	--refusal-wash: rgba(192, 38, 74, 0.08);
-	--ok: #126a40;
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--paper: #161618;
+	--paper-image: url('/ink/paper-dark.webp');
+	--print: #eceeed;
+	--muted: #b3b8b6;
+	--line: #3a3d3e;
+	--line-strong: #7f8785;
+	--ink: #ff7286;
+	--ink-wash: rgba(255, 70, 100, 0.14);
+	--pane: rgba(30, 31, 33, 0.72);
+	--glass:
+		inset 0 0 0 1px rgba(220, 235, 230, 0.2), inset 0 0 0 5px rgba(200, 215, 210, 0.05), inset 0 0 0 6px rgba(255, 255, 255, 0.07),
+		inset 1px 1px 0 6px rgba(255, 255, 255, 0.03), 7px 10px 18px -4px rgba(0, 0, 0, 0.6);
+	--glass-small:
+		inset 0 0 0 1px rgba(220, 235, 230, 0.28), inset 0 0 0 3px rgba(200, 215, 210, 0.06), inset 0 0 0 4px rgba(255, 255, 255, 0.07),
+		4px 6px 9px -3px rgba(0, 0, 0, 0.5);
+	--slab: url('/ink/slab-dark.webp');
+	--dish: url('/ink/dish-dark.webp');
+	--ring: url('/ink/ring-dark.webp');
+	/* The ink films are red on white. This filter (in Site.astro) drops the white. */
+	--wet: url('#red-only');
+	--wet-blend: normal;
+}
+
+/* Close to Spectral's metrics, so the web font does not move the page. */
+@font-face {
+	font-family: 'Spectral Fallback';
+	src: local('Georgia'), local('Times New Roman'), local('Liberation Serif');
+	size-adjust: 96%;
+	ascent-override: 110%;
+	descent-override: 48%;
+	line-gap-override: 0%;
 }
 
 *,
@@ -84,6 +89,7 @@
 }
 
 html {
+	background: var(--paper);
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	scroll-padding-top: 5rem;
@@ -97,14 +103,12 @@ html {
 
 body {
 	margin: 0;
-	background: var(--night);
-	color: var(--vellum);
+	color: var(--print);
 	font-family: var(--font-text);
 	font-size: var(--step-0);
-	line-height: 1.55;
-	font-optical-sizing: auto;
+	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
-	-webkit-tap-highlight-color: rgba(185, 164, 255, 0.2);
+	-webkit-tap-highlight-color: rgba(120, 130, 127, 0.25);
 	touch-action: manipulation;
 	overflow-x: hidden;
 }
@@ -112,9 +116,9 @@ body {
 h1,
 h2,
 h3 {
-	font-weight: 700;
-	line-height: 1.08;
-	letter-spacing: -0.02em;
+	font-weight: 500;
+	line-height: 1.1;
+	letter-spacing: -0.012em;
 	text-wrap: balance;
 	margin: 0;
 	scroll-margin-top: 5rem;
@@ -122,9 +126,8 @@ h3 {
 
 h1 {
 	font-size: var(--step-4);
-	font-weight: 750;
-	letter-spacing: -0.035em;
-	line-height: 0.98;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
 }
 
 h2 {
@@ -133,7 +136,7 @@ h2 {
 
 h3 {
 	font-size: var(--step-1);
-	letter-spacing: -0.01em;
+	letter-spacing: 0;
 	line-height: 1.2;
 }
 
@@ -143,19 +146,19 @@ p {
 }
 
 a {
-	color: var(--lumen);
+	color: var(--print);
 	text-underline-offset: 0.2em;
 	text-decoration-thickness: 1px;
 	transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 a:hover {
-	color: var(--lumen-strong);
+	color: var(--print);
 	text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-	outline: 2px solid var(--lumen);
+	outline: 2px solid var(--print);
 	outline-offset: 3px;
 	border-radius: 4px;
 }
@@ -164,15 +167,12 @@ code,
 pre,
 kbd {
 	font-family: var(--font-code);
-	font-size: 0.86em;
+	font-size: 0.93em;
 	font-variant-ligatures: none;
 }
 
 :not(pre) > code {
-	background: var(--sunk);
-	border: 1px solid var(--line);
-	border-radius: 5px;
-	padding: 0.05em 0.35em;
+	color: var(--print);
 	overflow-wrap: anywhere;
 }
 
@@ -198,8 +198,8 @@ svg {
 	left: 1rem;
 	top: -4rem;
 	z-index: 50;
-	background: var(--lumen);
-	color: var(--lumen-ink);
+	background: var(--print);
+	color: var(--paper);
 	padding: 0.6rem 1rem;
 	border-radius: var(--radius);
 	font-weight: 600;
@@ -235,50 +235,52 @@ svg {
 	color: var(--muted);
 }
 
-/* Buttons and links that look like buttons. */
+/* Buttons are small pieces of glass; the main one is solid print. */
 .button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
-	min-height: 44px;
-	padding: 0.6rem 1.15rem;
-	border-radius: 999px;
+	min-height: 48px;
+	padding: 0.55rem 1.4rem;
+	border: 0;
+	border-radius: 14px;
 	font: inherit;
-	font-weight: 600;
-	font-size: var(--step-0);
+	font-weight: 500;
 	text-decoration: none;
-	border: 1px solid var(--line-strong);
-	color: var(--vellum);
-	background: transparent;
+	color: var(--print);
+	background: var(--pane);
+	box-shadow: var(--glass-small);
 	cursor: pointer;
-	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+	transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .button:hover {
-	border-color: var(--lumen);
-	color: var(--vellum);
+	color: var(--print);
 	text-decoration: none;
-	background: color-mix(in srgb, var(--lumen) 10%, transparent);
+	transform: translateY(-2px);
+}
+
+.button:active {
+	transform: translateY(1px);
 }
 
 .button.primary {
-	background: var(--lumen);
-	border-color: var(--lumen);
-	color: var(--lumen-ink);
+	background: var(--print);
+	color: var(--paper);
+	box-shadow: 4px 7px 12px -4px rgba(30, 36, 35, 0.4);
 }
 
 .button.primary:hover {
-	background: var(--lumen-strong);
-	border-color: var(--lumen-strong);
-	color: var(--lumen-ink);
+	color: var(--paper);
 }
 
-/* Code and terminal panes. */
+/* Code and terminal panes: a slab of glass laid on the page. */
 .pane {
-	background: var(--sunk);
-	border: 1px solid var(--line);
+	background: var(--pane);
 	border-radius: var(--radius);
+	box-shadow: var(--glass);
+	padding: 6px;
 	min-width: 0;
 	overflow: hidden;
 }
@@ -294,18 +296,22 @@ svg {
 	font-size: var(--step--1);
 }
 
+.pane-head .file + span {
+	white-space: nowrap;
+}
+
 .pane-head .file {
 	font-family: var(--font-code);
-	font-size: 0.82rem;
-	color: var(--vellum);
+	font-size: 0.95rem;
+	color: var(--print);
 }
 
 .pane pre {
 	margin: 0;
 	padding: 0.9rem 1rem 1rem;
 	overflow-x: auto;
-	font-size: 0.8rem;
-	line-height: 1.6;
+	font-size: 0.92rem;
+	line-height: 1.55;
 	tab-size: 2;
 }
 
@@ -314,95 +320,31 @@ svg {
 	overflow-wrap: anywhere;
 }
 
-/* Lumvar syntax colors (build-time tokenizer in LumCode.astro). */
+/* Lumvar syntax: one colour of print, weight and slope do the work.
+   Red is left for the values the compiler calls untrusted. */
 .tok-c {
 	color: var(--muted);
 	font-style: italic;
 }
 .tok-k {
-	color: var(--lumen);
-	font-weight: 600;
-}
-.tok-a {
-	color: var(--lumen-strong);
-}
-.tok-s {
-	color: color-mix(in srgb, var(--vellum) 72%, var(--ok));
-}
-.tok-n {
-	color: var(--ok);
+	-webkit-text-stroke: 0.035em currentColor;
 }
 
-/* Information-flow marks. Each role has a color and a line style, so the meaning
-   does not depend on color: untrusted is a dashed underline, refused is a wavy
-   underline, trusted is a solid underline. */
-mark.taint,
-mark.refused,
-mark.trusted {
+mark {
 	color: inherit;
-	background: transparent;
-	border-radius: 3px;
-	padding: 0 0.1em;
-	text-decoration-line: underline;
-	text-decoration-thickness: 2px;
-	text-underline-offset: 0.25em;
-	text-decoration-skip-ink: none;
-	box-decoration-break: clone;
-	-webkit-box-decoration-break: clone;
-}
-mark.taint {
-	background: var(--taint-wash);
-	text-decoration-style: dashed;
-	text-decoration-color: var(--taint);
-}
-mark.refused {
-	background: var(--refusal-wash);
-	text-decoration-style: wavy;
-	text-decoration-color: var(--refusal);
-}
-mark.trusted {
-	text-decoration-style: solid;
-	text-decoration-color: var(--lumen);
+	background: none;
 }
 
-.legend {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1.5rem;
-	font-size: var(--step--1);
-	color: var(--muted);
-}
-.legend li {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 0.5rem;
-}
-.legend mark {
-	font-family: var(--font-code);
-	font-size: 0.82rem;
-	color: var(--vellum);
-}
-.legend strong {
-	color: var(--vellum);
-	font-weight: 650;
-}
-
-/* Terminal output. */
-.out-err {
-	color: var(--refusal);
-	font-weight: 700;
-}
+/* Terminal output. The compiler prints in black. */
+.out-err,
 .out-ok {
-	color: var(--ok);
+	-webkit-text-stroke: 0.045em currentColor;
 }
 .out-dim {
 	color: var(--muted);
 }
 .out-taint {
-	color: var(--taint);
+	color: var(--ink);
 }
 
 .section {
@@ -430,9 +372,10 @@ table {
 
 .table-scroll {
 	overflow-x: auto;
-	border: 1px solid var(--line);
+	padding: 6px;
 	border-radius: var(--radius);
-	background: var(--raised);
+	background: var(--pane);
+	box-shadow: var(--glass);
 }
 
 th,
@@ -450,9 +393,8 @@ tr:last-child td {
 }
 
 thead th {
-	font-weight: 700;
-	color: var(--vellum);
-	background: var(--sunk);
+	font-weight: 600;
+	color: var(--print);
 	font-size: var(--step-0);
 }
 
@@ -463,8 +405,9 @@ tbody th {
 }
 
 td.us {
-	background: color-mix(in srgb, var(--lumen) 8%, transparent);
-	color: var(--vellum);
+	color: var(--print);
+	font-weight: 500;
+	box-shadow: inset 2px 0 0 var(--print);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -475,5 +418,52 @@ td.us {
 		animation-delay: 0s !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
+	}
+}
+
+/* The water and the ink, behind everything. The paper is the document's own
+   background, so ink films further up can blend with it. */
+.tray {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+}
+.tray .sheet-paper,
+.tray .light {
+	position: absolute;
+	inset: -640px;
+	will-change: transform;
+}
+.tray .sheet-paper {
+	background: var(--paper) var(--paper-image) 0 0 / 768px;
+	inset: -768px;
+}
+.tray .light {
+	background: url('/ink/light.webp') 0 0 / 640px;
+	opacity: 0.62;
+}
+.tray .light.two {
+	background-size: 1010px;
+	inset: -1010px;
+	opacity: 0.4;
+}
+:root[data-theme='dark'] .tray .light {
+	opacity: 0.05;
+}
+.tray canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.wet {
+	filter: var(--wet);
+	mix-blend-mode: var(--wet-blend);
+}
+@media print {
+	.tray {
+		display: none;
 	}
 }

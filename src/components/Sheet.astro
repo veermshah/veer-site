@@ -1,0 +1,225 @@
+---
+// One wet sheet: an ink film under printed code, with glass and notes on top.
+// Two layouts, because code that fits a desk does not fit a phone. The film, the
+// code and the glass share one unit (the code size), so they always line up.
+import { rowHtml, type Row } from '../lib/sheet';
+
+interface Layout {
+	w: number;
+	h: number;
+	/** First row of the page to show, in em. */
+	top?: number;
+	x: number;
+	rows: Row[];
+	film: string;
+	still?: string;
+	/** Size of the film's own page. */
+	filmH: number;
+}
+interface Props {
+	name: string;
+	label: string;
+	wide: Layout;
+	phone: Layout;
+	rate?: number;
+}
+const { name, label, wide, phone, rate = 1 } = Astro.props;
+const layouts = [
+	{ key: 'wide', ...wide },
+	{ key: 'phone', ...phone },
+];
+---
+
+<div class="sheet" data-sheet={name} data-rate={rate} role="group" aria-label={label}>
+	{
+		layouts.map((l) => (
+			<div class:list={['layout', l.key]} data-layout={l.key} style={`--w:${l.w};--h:${l.h - (l.top ?? 0)};--top:${l.top ?? 0};--film-h:${l.filmH};--x:${l.x}`}>
+				<div class="page">
+					<div class="film wet">
+						{l.still && <img src={l.still} alt="" loading="lazy" decoding="async" class="still" />}
+						<video data-src={l.film} muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture />
+					</div>
+					<slot name={`${l.key}-under`} />
+					<div class="code" translate="no">
+						{l.rows.map((r) => (
+							<div class="row" style={`top:${r.y}em`}>
+								{r.n && <span class="n">{r.n}</span>}
+								<code style={`left:${((r.col ?? 0) * 0.64 + l.x).toFixed(2)}em`} set:html={rowHtml(r.text)} />
+							</div>
+						))}
+					</div>
+					<slot name={l.key} />
+				</div>
+			</div>
+		))
+	}
+	<button type="button" class="again" data-again>Play it again</button>
+</div>
+
+<style is:global>
+	/* The width of the page column. Not a container query: those isolate what is
+	   inside, and the ink has to blend with the paper behind it. */
+	.sheet {
+		--sheet: calc(min(100vw, var(--page)) - 2 * var(--gutter));
+	}
+	@media (pointer: fine) {
+		.sheet {
+			--sheet: calc(min(100vw - 1rem, var(--page)) - 2 * var(--gutter));
+		}
+	}
+	.sheet .phone {
+		display: none;
+	}
+	.sheet .page {
+		position: relative;
+		width: var(--sheet);
+		font-size: calc(var(--sheet) / var(--w));
+		height: calc(var(--h) * 1em);
+	}
+	.sheet .page > * {
+		/* Everything is placed from the top of the full page; --top crops it. */
+		translate: 0 calc(var(--top) * -1em);
+	}
+	.sheet .film {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: calc(var(--film-h) * 1em);
+	}
+	.sheet .film > * {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.sheet video {
+		opacity: 0;
+	}
+	.sheet.playing video {
+		opacity: 1;
+	}
+	/* rollback: nothing the stranger wrote is left. */
+	.sheet[data-sheet='dish'].over video {
+		opacity: 0;
+		transition: opacity 0.25s linear;
+	}
+	.js .sheet.playing .still,
+	.js .sheet.waiting .still:not(.first) {
+		visibility: hidden;
+	}
+	/* A row is a line of no height sitting on its baseline. */
+	.sheet .row {
+		position: absolute;
+		left: 0;
+		line-height: 0;
+		white-space: pre;
+	}
+	.sheet .row code {
+		position: absolute;
+		top: -0.324em;
+		font-size: 1em;
+		line-height: 0;
+		overflow-wrap: normal;
+	}
+	.sheet .row .n {
+		position: absolute;
+		left: calc(var(--x) * 1em / 0.82 - 3.4em);
+		width: 2em;
+		text-align: right;
+		top: -0.298em;
+		font-size: 0.82em;
+		color: var(--muted);
+	}
+	.sheet .red {
+		transition: color 0.5s ease, -webkit-text-stroke-color 0.5s ease;
+		-webkit-text-stroke: 0.03em transparent;
+	}
+	.sheet .red:is(.on, :root:not(.js) *) {
+		color: var(--ink);
+		-webkit-text-stroke-color: var(--ink);
+	}
+	.sheet .rule {
+		background: linear-gradient(var(--print), var(--print)) no-repeat 0 100% / 0 0.09em;
+		transition: background-size 0.35s ease;
+	}
+	.sheet .rule:is(.on, :root:not(.js) *) {
+		background-size: 100% 0.09em;
+	}
+	/* Print appears at once, the way the compiler answers. */
+	.js .sheet .stamp:not(.on) {
+		visibility: hidden;
+	}
+	.sheet .stamp {
+		position: absolute;
+		line-height: 1.17;
+	}
+	.sheet .step {
+		display: flex;
+		align-items: center;
+		gap: 0.42em;
+		font-size: 1.16em;
+	}
+	.sheet .step b {
+		font-size: 2.15em;
+		font-weight: 500;
+		line-height: 0.8;
+	}
+	.sheet .err {
+		font-family: var(--font-code);
+	}
+	.sheet .err strong {
+		display: block;
+		font-weight: 400;
+		font-size: 1.9em;
+		line-height: 1.25;
+	}
+	.sheet .err span {
+		font-size: 0.95em;
+	}
+	/* The slab: 7.2 by 4.6 em of picture around a 4.7 by 2.64 em block. */
+	.sheet .slab {
+		position: absolute;
+		width: 7.2em;
+		height: 4.6em;
+		margin: -2.3em 0 0 -3.6em;
+		background: var(--slab) center / 100% 100%;
+		transition: opacity 0.12s linear, scale 0.16s cubic-bezier(0.3, 0, 0.9, 0.6);
+	}
+	.js .sheet .slab:not(.on) {
+		opacity: 0;
+		scale: 1.5;
+	}
+	.sheet .again {
+		font: inherit;
+		font-size: var(--step--1);
+		min-height: 44px;
+		padding: 0.25rem 0;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+	.sheet:not(.done) .again,
+	:root:not(.js) .sheet .again {
+		visibility: hidden;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sheet .again {
+			display: none;
+		}
+	}
+	.sheet .again:hover {
+		color: var(--print);
+	}
+	@media (max-width: 47.99rem) {
+		.sheet .wide {
+			display: none;
+		}
+		.sheet .phone {
+			display: block;
+		}
+	}
+</style>

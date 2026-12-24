@@ -77,45 +77,45 @@ const ps = `powershell -ExecutionPolicy Bypass -c "irm ${dl}/lumvar-cli-installe
 
 <style>
 	.lumvar-dl { margin-top: 1.5rem; }
-	.primary {
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.75rem;
-		padding: 1.5rem;
-		background: var(--sl-color-accent-low);
+	.primary,
+	.grid li {
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--sl-color-gray-7) 60%, transparent);
+		box-shadow: var(--doc-glass);
 	}
+	.primary { padding: 1.75rem; }
 	.detected { margin: 0 0 0.75rem; color: var(--sl-color-gray-2); }
 	.btn {
 		display: inline-block;
-		padding: 0.75rem 1.25rem;
-		border-radius: 0.5rem;
-		background: var(--sl-color-accent);
+		padding: 0.75rem 1.4rem;
+		border-radius: 14px;
+		background: var(--sl-color-white);
 		color: var(--sl-color-black);
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
 	}
-	:root[data-theme='light'] .btn { color: #fff; }
 	.cmd-label { margin: 1.25rem 0 0.4rem; }
 	pre {
 		margin: 0;
-		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
-		background: var(--sl-color-gray-6);
+		padding: 0.75rem 0;
 		overflow-x: auto;
-		font-size: 0.85rem;
+		font-size: 1rem;
 	}
 	.copy {
 		margin-top: 0.5rem;
-		padding: 0.35rem 0.75rem;
-		border-radius: 0.4rem;
+		min-height: 44px;
+		padding: 0.35rem 1rem;
+		border-radius: 10px;
 		border: 1px solid var(--sl-color-gray-4);
 		background: transparent;
 		color: inherit;
+		font: inherit;
 		cursor: pointer;
 	}
 	h3 { margin-top: 2rem; }
-	.grid { list-style: none; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-	.grid li { border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
-	.grid li.match { border-color: var(--sl-color-accent); }
-	.file { font-family: var(--sl-font-mono); font-size: 0.75rem; color: var(--sl-color-gray-3); word-break: break-all; }
-	.small { font-size: 0.85rem; color: var(--sl-color-gray-3); }
+	.grid { list-style: none; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+	.grid li { padding: 1rem 1.35rem; display: flex; flex-direction: column; gap: 0.25rem; }
+	.grid li.match a { font-weight: 600; }
+	.file { font-family: var(--sl-font-mono); font-size: 0.9rem; color: var(--sl-color-gray-3); word-break: break-all; }
+	.small { color: var(--sl-color-gray-3); }
 </style>

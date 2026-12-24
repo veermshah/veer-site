@@ -1,0 +1,15 @@
+---
+// Replaces Starlight's: paper by default, dark only when someone chose it. Same
+// storage key as the landing pages (src/layouts/Site.astro).
+---
+
+<script is:inline>
+	(() => {
+		let theme = 'light';
+		try {
+			if (localStorage.getItem('starlight-theme') === 'dark') theme = 'dark';
+		} catch (_) {}
+		document.documentElement.dataset.theme = theme;
+		if (theme === 'dark') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#161618');
+	})();
+</script>

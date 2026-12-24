@@ -1,0 +1,103 @@
+---
+// Glass cylinders filled to the numbers in real `lumvar plan` output.
+import plan from '../snippets/out/review.plan.txt?raw';
+
+const find = (re: RegExp) => {
+	const m = re.exec(plan);
+	if (!m) throw new Error(`not in the plan output: ${re}`);
+	return m;
+};
+const kv = find(/peak KV memory\s+([\d.]+) MiB\s+\(budget ([\d.]+) GiB/);
+const pre = find(/prefill tokens\s+≤ ([\d,]+)\s+\(budget ([\d,]+)/);
+const n = (s: string) => Number(s.replace(/,/g, ''));
+const tubes = [
+	{ name: 'KV memory', used: `${n(kv[1])} MiB`, of: `${n(kv[2])} GiB`, share: n(kv[1]) / (n(kv[2]) * 1024) },
+	{ name: 'Prefill tokens', used: pre[1], of: pre[2], share: n(pre[1]) / n(pre[2]) },
+];
+---
+
+<ul class="tubes" data-water aria-label="What the plan proves for review.lum">
+	{
+		tubes.map((t) => (
+			<li>
+				<span class="tube" data-glass aria-hidden="true">
+					<span class="water" style={`--fill:${(t.share * 100).toFixed(1)}%`} />
+				</span>
+				<span class="read">
+					<span class="name">{t.name}</span>
+					<strong>{t.used}</strong>
+					<span class="muted">at most, of a {t.of} budget</span>
+				</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.tubes {
+		list-style: none;
+		margin: 0 0 1.5rem;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem 2rem;
+	}
+	.tubes li {
+		display: flex;
+		align-items: flex-end;
+		gap: 1.1rem;
+	}
+	.tube {
+		position: relative;
+		flex: none;
+		width: 5.5rem;
+		height: 13rem;
+		border-radius: 0.7rem 0.7rem 1.9rem 1.9rem;
+		background: var(--pane);
+		box-shadow: var(--glass);
+		overflow: hidden;
+	}
+	/* Marks on the glass, one for each tenth of the budget. */
+	.tube::after {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 6px;
+		width: 0.8rem;
+		background: repeating-linear-gradient(to top, transparent 0 calc(10% - 1px), var(--line-strong) calc(10% - 1px) 10%);
+		opacity: 0.8;
+	}
+	.water {
+		position: absolute;
+		inset: auto 6px 6px;
+		height: calc(var(--fill) - 6px);
+		border-radius: 0 0 1.55rem 1.55rem;
+		background: linear-gradient(100deg, rgba(40, 62, 64, 0.34), rgba(92, 122, 122, 0.2) 45%, rgba(40, 62, 64, 0.36));
+		border-top: 2px solid rgba(50, 74, 76, 0.75);
+		transform-origin: bottom;
+		transition: transform 1.8s cubic-bezier(0.3, 1.25, 0.4, 1);
+	}
+	:global([data-theme='dark']) .water {
+		background: linear-gradient(100deg, rgba(190, 220, 220, 0.3), rgba(150, 185, 185, 0.16) 45%, rgba(190, 220, 220, 0.3));
+		border-top-color: rgba(220, 240, 240, 0.8);
+	}
+	:global(.js) .tubes:not(.on) .water {
+		transform: scaleY(0);
+	}
+	.read {
+		display: grid;
+		line-height: 1.25;
+		padding-bottom: 0.4rem;
+	}
+	.read strong {
+		font-size: var(--step-2);
+		font-weight: 500;
+	}
+	.read .muted {
+		font-size: var(--step--1);
+	}
+	@media (max-width: 40rem) {
+		.tubes {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

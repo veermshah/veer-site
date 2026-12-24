@@ -15,7 +15,7 @@ const { title, note, lumvar, output, marks = [], wrap = false, class: cls } = As
 const html = lumvar !== undefined ? highlightLumvar(lumvar, marks) : formatOutput(output ?? '');
 ---
 
-<figure class:list={['pane', cls]}>
+<figure class:list={['pane', cls]} data-glass>
 	<figcaption class="pane-head">
 		<span class="file" translate="no">{title}</span>
 		{note && <span>{note}</span>}
